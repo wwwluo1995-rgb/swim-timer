@@ -450,10 +450,10 @@ dialog.sheet.wide{max-width:min(860px,calc(100vw - 24px))}
   .board .inner{padding:12px 14px 14px}
   .clock{font-size:clamp(84px,25vw,160px)}
   .board .kbd,.board .dots{display:none}
-  /* primary controls pinned above the tab bar, in thumb reach */
-  .board .controls{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));z-index:25;margin:0;
-    padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:var(--board);border-top:1px solid var(--boardline);box-shadow:0 -6px 18px rgba(0,0,0,.2)}
-  #view-run{padding-bottom:calc(var(--tabh) + 96px + env(safe-area-inset-bottom,0px))}
+  /* primary controls stay cleanly inside the scoreboard card, avoiding bottom-nav collision and dual-start mis-taps */
+  .board .controls{margin-top:8px}
+  #view-run{padding-bottom:calc(var(--tabh) + 28px + env(safe-area-inset-bottom,0px))}
+  #view-plan{padding-bottom:calc(var(--tabh) + 92px + env(safe-area-inset-bottom,0px))}
   .arrive .spbtns{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
   .arrive .spbtns button{min-height:64px}
   .rail{z-index:30}
@@ -932,6 +932,50 @@ dialog.sheet{border-radius:16px}
 @media (hover:none),(pointer:coarse){
   select,input[type=text],textarea,.item select,.item input[type=text],.luslots select,#libSearch,#spGroup,#qeGroup{font-size:16px}
 }
+
+/* ===== Coach-first poolside UX polish ===== */
+/* 1. High-contrast active pills in Dark Mode (glare-proof at poolside) */
+:root[data-theme="dark"] .seg input:checked+span{background:var(--accent);color:var(--accent-ink);font-weight:700}
+:root[data-theme="dark"] .themesw button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+/* 2. De-emphasize secondary toolbar button so main Start CTA owns visual hierarchy */
+.tbtn.hl{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.tbtn.hl:hover{background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-color:var(--accent)}
+
+/* 3. Poolside 1-tap mode switcher (按计划练 | 分组测速 | 快速秒表) */
+.modebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px;max-width:520px}
+.modebar a{text-align:center;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:8px 6px;border-radius:9px;white-space:nowrap;transition:background .15s,color .15s}
+.modebar a:hover{color:var(--fg)}
+.modebar a[aria-current="page"]{background:var(--surface);color:var(--fg);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+:root[data-theme="dark"] .modebar a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:759px){.modebar{max-width:none;margin-bottom:10px}.modebar a{font-size:13.5px;padding:8px 4px}}
+
+/* 4. Plan view: group list first on narrow screens, bulk paste collapsible */
+.planquick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.planquick button,.planquick a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:9px 14px;border-radius:11px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.planquick button[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pgrid.bulk-collapsed{grid-template-columns:minmax(0,1fr)}
+.pgrid.bulk-collapsed .bulk{display:none}
+@media (max-width:759px){
+  .cardsHead .row{display:flex;flex-wrap:wrap;gap:6px}
+  .cardsHead .row button{flex:0 0 auto;padding:8px 11px;font-size:13px}
+  .cardsHead .row .ghost{border:1px solid var(--line2);padding:8px 10px!important;font-size:13px!important}
+}
+
+/* 5. Highlight "排好了" exit button & direct numeric input in Quick Edit */
+.spact button.done-arr{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:transparent!important;font-weight:700}
+.stc input.qein{width:82px;text-align:center;font-family:var(--f-num);font-size:24px;font-weight:800;padding:4px 6px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.stc input.qein::placeholder{font-family:var(--f-body);font-size:13px;font-weight:500}
+@media (max-width:520px){.stc input.qein{width:68px;font-size:20px}}
+
+/* 6. Roster bar on 学员与配速 & fix CSS thumbnail clipping */
+.rosterbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;max-width:880px}
+.rosterbar .rbinfo{display:grid;gap:2px;min-width:0;flex:1 1 240px}
+.rosterbar .rbinfo b{font-size:15px}
+.rosterbar .rbinfo small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbthumb{min-height:136px;height:auto}
+.th-css{gap:2px 14px;font-size:12.5px}
+.th-css b{font-size:18px}
 </style>
 </head>
 <body>
@@ -1004,18 +1048,18 @@ dialog.sheet{border-radius:16px}
   <nav class="rail" aria-label="主导航">
     <div class="brand"><span class="mark" id="brandLogo" role="img" aria-label="泳鲨 logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0a7cc0"/><path d="M10 33c5-1 9-9 12-20 4 6 9 14 16 20z" fill="#fff"/><path d="M6 35c4 0 4 2.5 8 2.5s4-2.5 8-2.5 4 2.5 8 2.5 4-2.5 8-2.5 4 2.5 8 2.5" fill="none" stroke="#9fe0ff" stroke-width="2.6" stroke-linecap="round"/></svg></span><div><b>泳鲨训练计时台</b><small>泳鲨青训 · 教练工作台</small></div></div>
     <div class="nav">
-      <a href="#plan" id="nav-plan" title="制定计划"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9"/><path d="M4 4l5 5M9 4v5H4"/><path d="M9 14h7M9 17h5"/></svg><span class="txt">制定计划</span><span class="step">01</span></a>
-      <a href="#run" id="nav-run" title="训练计时"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span class="txt">训练计时</span><span class="step">02</span></a>
+      <a href="#run" id="nav-run" title="池边计时"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span class="txt">池边计时</span><span class="step">01</span></a>
+      <a href="#plan" id="nav-plan" title="计划本"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9"/><path d="M4 4l5 5M9 4v5H4"/><path d="M9 14h7M9 17h5"/></svg><span class="txt">计划本</span><span class="step">02</span></a>
       <a href="#lib" id="nav-lib" title="计划库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h11l3 3v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3M8 13h8M8 17h5"/></svg><span class="txt">计划库</span><span class="step">03</span></a>
       <div class="navgrp" id="navTools">
         <div class="navrow">
-          <a href="#tools" id="nav-tools" title="工具箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg><span class="txt">工具箱</span><span class="step">04</span></a>
-          <button type="button" class="navtog" id="navToolsTog" aria-expanded="false" aria-controls="navToolsSub" title="展开工具列表"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <a href="#tools/css" id="nav-tools" title="学员与配速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 11 0v1"/><path d="M16 5.5a3 3 0 0 1 0 5.5M21.5 20v-1a4.5 4.5 0 0 0-3.5-4.4"/></svg><span class="txt">学员与配速</span><span class="step">04</span></a>
+          <button type="button" class="navtog" id="navToolsTog" aria-expanded="false" aria-controls="navToolsSub" title="展开更多工具"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
         <div class="navsub" id="navToolsSub">
-          <a href="#tools/avg" data-tool="avg">依次出发 · 分组平均</a>
-          <a href="#tools/lap" data-tool="lap">分段秒表</a>
-          <a href="#tools/css" data-tool="css">CSS 配速</a>
+          <a href="#tools/css" data-tool="css">学员名单 · CSS 配速</a>
+          <a href="#tools/avg" data-tool="avg">分组测速（依次出发）</a>
+          <a href="#tools/lap" data-tool="lap">快速秒表（分段）</a>
         </div>
       </div>
     </div>
@@ -1026,16 +1070,21 @@ dialog.sheet{border-radius:16px}
 
   <div class="mbrand"><span class="mark" role="img" aria-label="泳鲨 logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0a7cc0"/><path d="M10 33c5-1 9-9 12-20 4 6 9 14 16 20z" fill="#fff"/><path d="M6 35c4 0 4 2.5 8 2.5s4-2.5 8-2.5 4 2.5 8 2.5 4-2.5 8-2.5 4 2.5 8 2.5" fill="none" stroke="#9fe0ff" stroke-width="2.6" stroke-linecap="round"/></svg></span><b>泳鲨训练计时台</b><small>泳鲨青训</small><div class="themesw mini" role="group" aria-label="配色模式"><button type="button" data-t="light" title="日间模式" aria-label="日间模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="txt">日间</span></button><button type="button" data-t="dark" title="夜间模式" aria-label="夜间模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="txt">夜间</span></button></div></div>
   <!-- PLAN VIEW -->
-  <section class="view" id="view-plan" aria-label="制定计划">
+  <section class="view" id="view-plan" aria-label="计划本" hidden>
     <div class="phead">
-      <div><h1>制定今日计划</h1><p>粘贴整段计划，自动拆成一组一行；点哪一组就展开改哪一组。</p></div>
+      <div><h1>今日计划本</h1><p>点哪一组就展开改哪一组；也可以直接粘贴整段文字自动拆组。</p></div>
       <div class="stats" id="planstats"></div>
     </div>
     <span id="planmeta" hidden></span>
 
-    <div class="pgrid">
-      <div class="card bulk">
-        <h2 class="sh"><span class="n">1</span>整段输入</h2>
+    <div class="planquick">
+      <button type="button" id="toggleBulk" aria-expanded="false" aria-controls="bulkCard">📋 粘贴文字导入</button>
+      <a href="#lib">📚 从计划库选常用计划</a>
+    </div>
+
+    <div class="pgrid bulk-collapsed" id="planGrid">
+      <div class="card bulk" id="bulkCard">
+        <h2 class="sh"><span class="n">1</span>整段文字导入</h2>
         <p class="tip">一行一组。能识别 <code>8×50</code> <code>4个25</code> <code>200自双臂橹手</code> <code>55标</code> <code>25间歇</code> <code>组间2分</code>；<code>3组8个50</code> 会套用到下面几行，<code>同上</code> 照抄上一行，其余文字记为备注。</p>
         <textarea id="bulk" spellcheck="false" placeholder="把今天的计划粘贴或打在这里，一行一组"></textarea>
         <div class="row">
@@ -1048,7 +1097,7 @@ dialog.sheet{border-radius:16px}
 
       <div class="cardsWrap">
         <div class="cardsHead">
-          <h2 class="sh"><span class="n">2</span>检查每一组</h2>
+          <h2 class="sh"><span class="n">2</span>今日训练组</h2>
           <div class="row">
             <button type="button" class="add" id="addItem">＋ 添加一组</button>
             <button type="button" class="add" id="addCustom">＋ 自定义项</button>
@@ -1069,9 +1118,14 @@ dialog.sheet{border-radius:16px}
   </section>
 
   <!-- TOOLBOX VIEW -->
-  <section class="view" id="view-tools" aria-label="工具箱" hidden>
+  <section class="view" id="view-tools" aria-label="计时工具与学员配速" hidden>
+    <nav class="modebar" id="toolsModebar" aria-label="计时模式" hidden>
+      <a href="#run" data-mode="run">按计划练</a>
+      <a href="#tools/avg" data-mode="avg">分组测速</a>
+      <a href="#tools/lap" data-mode="lap">快速秒表</a>
+    </nav>
     <div class="thead">
-      <a href="#tools" class="tbback" id="tbBack" hidden>‹ 工具箱</a>
+      <a href="#tools" class="tbback" id="tbBack" hidden>‹ 全部工具</a>
       <h1 id="tbTitle">工具箱</h1>
     </div>
 
@@ -1143,6 +1197,13 @@ dialog.sheet{border-radius:16px}
     </div>
 
     <div id="tool-css" hidden>
+      <div class="rosterbar">
+        <div class="rbinfo">
+          <b id="cssRosterTitle">学员名单（全站共用）</b>
+          <small id="cssRosterPreview">在这里维护一次名字，到边计时、分组测速、CSS 配速都会自动带出。</small>
+        </div>
+        <button type="button" class="primary" id="cssRosterTop">编辑学员名单</button>
+      </div>
       <div class="css">
         <section class="card tcard">
           <h2 class="sh">CSS 测试</h2>
@@ -1208,7 +1269,12 @@ dialog.sheet{border-radius:16px}
   </section>
 
   <!-- RUN VIEW: toolbar (secondary) / scoreboard (primary) / side: arrivals (live) + progress·stopwatch (reference) -->
-  <section class="view" id="view-run" aria-label="训练计时" hidden>
+  <section class="view" id="view-run" aria-label="池边计时">
+    <nav class="modebar" id="runModebar" aria-label="计时模式">
+      <a href="#run" data-mode="run" aria-current="page">按计划练</a>
+      <a href="#tools/avg" data-mode="avg">分组测速</a>
+      <a href="#tools/lap" data-mode="lap">快速秒表</a>
+    </nav>
     <div class="runtop">
       <div class="rt-prog"><span id="runtot"></span><div class="tbar"><span id="runbar"></span></div><span class="rt-clock" id="runclock"></span></div>
       <div class="rt-tools">
@@ -2145,6 +2211,7 @@ function doParse(append){
   if(snap)toast('已换成新识别的 '+items.length+' 组',{label:'撤销',fn:()=>undoTo(snap,'已恢复原来的计划')});
   msg.className='msgline'+(skipped.length?' err':'');
   msg.textContent=(append?'已追加 ':'已识别 ')+items.length+' 组，点任意一组可以展开微调。'+(skipped.length?' 这些行没认出来：'+skipped.join(' / '):'');
+  if(!skipped.length&&innerWidth<1180&&typeof setBulkOpen==='function')setBulkOpen(false);
 }
 
 /* ---------- Plan library + training records (stored on this device) ---------- */
@@ -2194,7 +2261,7 @@ function renderLib(){
   const hay=e=>(e.name+' '+e.plan.map(x=>shortName(x)+' '+(x.note||'')).join(' ')).toLowerCase();
   const rows=list.filter(e=>!q||hay(e).includes(q));
   if(!rows.length){const li=document.createElement('li');li.className='empty';
-    li.textContent=q?'没有找到包含「'+q+'」的'+(libTab==='plans'?'计划':'记录')+'。':libTab==='plans'?'还没有保存的计划。在「制定计划」底部点「保存到计划库」。':'还没有训练记录。在「训练计时」点开始后会自动记录。';ol.appendChild(li);return}
+    li.textContent=q?'没有找到包含「'+q+'」的'+(libTab==='plans'?'计划':'记录')+'。':libTab==='plans'?'还没有保存的计划。在「计划本」底部点「保存」即可存入常用计划。':'还没有训练记录。在「池边计时」点开始后会自动记录。';ol.appendChild(li);return}
   rows.forEach(e=>{
     const li=document.createElement('li');li.className='libitem';
     const h=document.createElement('h3');const nm=document.createElement('span');nm.textContent=e.name;h.appendChild(nm);
@@ -2719,7 +2786,7 @@ function openSpTable(gi){
     const list=[...new Set([...cfg.lanes.map((_,L)=>L),...used])].sort((a,b)=>a-b);
     list.forEach(L=>{if(list.length>1){const h=document.createElement('p');h.className='laneh';h.textContent='第 '+(L+1)+' 道'+(lanesDiffer(null,plan[gi])?' · 目标 '+fmtT(laneTarget(plan[gi],L)):'');$('spBody').appendChild(h)}
       $('spBody').appendChild(splitTable(plan[gi],gi,splitsData,names[L]||[],L))})}
-  $('spSub').textContent=gapTxt()+' · '+laneSummary();
+  $('spSub').textContent=(cfg.stagger?gapTxt():'一起出发（到边计时）')+' · '+laneSummary();
   const d=$('spDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 }
 const gapTxt=()=>cfg.gapSec>0?'间隔 '+cfg.gapSec+' 秒出发':'间隔 0 秒（一起 / 一批一批出发）';
@@ -2855,15 +2922,19 @@ function renderQE(){
   if(it.custom)customFields(b,it,'q'+qeI,soft=>applyQE(soft));
   else{line.append(mk(REPS,'reps','趟数',x=>x+' 趟'),mk(DISTS,'dist','距离',x=>x+' 米'),mk(STROKES,'stroke','泳姿'),mk(KINDS,'kind','类型'));
   b.appendChild(line);}
-  [['target','目标时间','填 0 = 手动计时',[-5,-1,1,5]],['rest','每趟间歇','0 = 不休息直接下一趟',[-5,-1,1,5]],['groupRest',grKindIt(it)==='after'?'组后休息':'组间休息','这组游完后的休息'+(grKindIt(it)==='after'?'':'（提示测心率）'),[-30,-10,10,30]]].forEach(([k,l,hint,ds])=>{
+  [['target','目标时间','直接点数字输入或按加减，0 = 手动',[-5,-1,1,5]],['rest','每趟间歇','0 = 不休息直接下一趟',[-5,-1,1,5]],['groupRest',grKindIt(it)==='after'?'组后休息':'组间休息','这组游完后的休息'+(grKindIt(it)==='after'?'':'（提示测心率）'),[-30,-10,10,30]]].forEach(([k,l,hint,ds])=>{
     if(k==='groupRest'&&qeI===plan.length-1)return;
     const row=document.createElement('div');row.className='stp';
     row.innerHTML='<div class="stl"><b></b><small></small></div><div class="stc"></div>';
     row.querySelector('b').textContent=l;row.querySelector('small').textContent=hint;
-    const c=row.querySelector('.stc'),out=document.createElement('output');
-    const show=()=>{out.textContent=it[k]===0?(k==='target'?'手动':'无'):fmtShort(it[k])};
+    const c=row.querySelector('.stc'),inp=document.createElement('input');
+    inp.type='text';inp.inputMode='numeric';inp.autocomplete='off';inp.className='qein';
+    inp.placeholder=k==='target'?'手动':'无';inp.setAttribute('aria-label',l);
+    const show=()=>{inp.value=it[k]===0?'':tval(it[k])};
+    inp.onfocus=()=>inp.select();
+    inp.onchange=()=>{const raw=inp.value.trim();const v=raw===''||raw==='0'?0:parseTime(raw);if(!(v>=0&&v<=900)){show();toast('时间填秒数（如 55）或 分:秒（如 2:40）');return}it[k]=v;show();rupd();applyQE(true)};
     ds.forEach((dv,idx)=>{
-      if(idx===2)c.appendChild(out);
+      if(idx===2)c.appendChild(inp);
       const bt=document.createElement('button');bt.type='button';bt.textContent=(dv>0?'+':'−')+Math.abs(dv);
       bt.setAttribute('aria-label',l+(dv>0?'加':'减')+Math.abs(dv)+'秒');
       bt.onclick=()=>{it[k]=Math.max(0,Math.min(900,it[k]+dv));show();rupd();applyQE(true)};
@@ -2912,15 +2983,36 @@ $('qeAdd').onclick=()=>{plan.splice(qeI+1,0,{...clone(plan[qeI]),note:''});qeI++
 $('qeDel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='再点一次确认删除';setTimeout(()=>{delete b.dataset.armed;b.textContent='删除这一组'},3000);return}
   delete b.dataset.armed;b.textContent='删除这一组';const at=qeI,wasCur=steps[si].i===at;plan.splice(at,1);qeI=Math.min(qeI,plan.length-1);changed(false,wasCur?-1:at+1,-1);renderQE()};
 
+function setBulkOpen(open){
+  const g=$('planGrid'),b=$('toggleBulk');if(!g||!b)return;
+  g.classList.toggle('bulk-collapsed',!open);
+  b.setAttribute('aria-expanded',open?'true':'false');
+  b.textContent=open?'收起文字导入':'📋 粘贴文字导入';
+}
+if($('toggleBulk'))$('toggleBulk').onclick=()=>{
+  const open=$('planGrid').classList.contains('bulk-collapsed');
+  setBulkOpen(open);
+  if(open)try{$('bulk').focus()}catch(e){}
+};
+
+function syncModebar(mode){
+  document.querySelectorAll('.modebar a').forEach(a=>{
+    if(a.dataset.mode===mode)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
 function route(){
-  const h=location.hash,v=h==='#run'?'run':h==='#lib'?'lib':/^#tools(\/|$)/.test(h)?'tools':'plan';
+  const h=location.hash,v=h==='#plan'?'plan':h==='#lib'?'lib':/^#tools(\/|$)/.test(h)?'tools':'run';
   if(v==='tools'){const m=h.match(/^#tools\/(avg|lap|css)$/);tb.tab=m?m[1]:'home';if(m)saveTb()}
   ['plan','run','lib','tools'].forEach(k=>{$('view-'+k).hidden=v!==k;$('nav-'+k).removeAttribute('aria-current')});
   if(v==='lib')renderLib();
   if(v==='run')fitSoon();
-  if(v==='plan')goLabel();
+  if(v==='plan'){goLabel();if(!plan.length)setBulkOpen(true)}
   if(v==='tools'){tbRender(true);lapRender(true)}
-  $('nav-'+v).setAttribute('aria-current','page');
+  const navActive=(v==='tools'&&(tb.tab==='avg'||tb.tab==='lap'))?'run':v;
+  $('nav-'+navActive).setAttribute('aria-current','page');
+  syncModebar(v==='run'?'run':(v==='tools'?tb.tab:''));
   navToolsSync(v);
   window.scrollTo(0,0);
 }
@@ -3209,7 +3301,7 @@ function arrRefresh(id){
 function arrOpen(){
   const id='spBtns',box=$(ARR[id].box);
   if(innerWidth>=760&&!spBig)setBig(true,false);
-  arrOn=id;arrSel=null;box.classList.add('arr');$(ARR[id].tray).hidden=false;$(ARR[id].btn).textContent='排好了';
+  arrOn=id;arrSel=null;box.classList.add('arr');$(ARR[id].tray).hidden=false;$(ARR[id].btn).textContent='排好了';$(ARR[id].btn).classList.add('done-arr');
   $(id).classList.add('plus');$('spRm').hidden=false;
   try{
     if(innerWidth<1024)box.scrollIntoView({block:'start'});
@@ -3219,7 +3311,7 @@ function arrOpen(){
 }
 function arrClose(){
   if(!arrOn)return;const id=arrOn,a=ARR[id];arrOn=null;arrSel=null;
-  $(a.tray).hidden=true;$(id).classList.remove('arranging','plus');$(a.btn).textContent='排人';
+  $(a.tray).hidden=true;$(id).classList.remove('arranging','plus');$(a.btn).textContent='排人';$(a.btn).classList.remove('done-arr');
   $('spRm').hidden=true;if(rmOn===id)rmSet(null);
   if(spBig&&!spBigUser)setBig(false);
   $(a.box).classList.remove('arr');
@@ -3493,7 +3585,10 @@ $('navToolsTog').onclick=()=>{const g=$('navTools'),o=!g.classList.contains('ope
 function tbRender(force){
   const s=tb.sess;
   $('tool-avg').hidden=tb.tab!=='avg';$('tool-lap').hidden=tb.tab!=='lap';$('tool-css').hidden=tb.tab!=='css';$('tool-home').hidden=tb.tab!=='home';
-  $('tbBack').hidden=tb.tab==='home';$('tbTitle').textContent=TOOL_NAMES[tb.tab]||'工具箱';
+  const isMode=tb.tab==='avg'||tb.tab==='lap';
+  if($('toolsModebar'))$('toolsModebar').hidden=!isMode;
+  $('tbBack').hidden=tb.tab==='home'||isMode||tb.tab==='css';
+  $('tbTitle').textContent=tb.tab==='css'?'学员与配速':(TOOL_NAMES[tb.tab]||'工具箱');
   if(tb.tab==='home'){if(force)tbHomeSync();return}
   if(force&&tb.tab==='css'&&typeof cssRender==='function')cssRender();
   $('avgSetup').hidden=!!s;$('avgLive').hidden=!s;
@@ -3514,7 +3609,7 @@ function tbRender(force){
     // (on phones they fold away while the clock runs, so the arrival buttons get the room)
     const phone=innerWidth<760,want=trayWant(),shown=want&&!(swim&&phone),tray=$('avgTray'),was=tray.hidden,box=$('avgBox');
     tray.hidden=!shown;tray.classList.toggle('locked',swim);
-    $('avgArr').setAttribute('aria-pressed',want);$('avgArr').textContent=phone?(want?'排好了':'排人'):'名字卡片';
+    $('avgArr').setAttribute('aria-pressed',want);$('avgArr').textContent=phone?(want?'排好了':'排人'):'名字卡片';$('avgArr').classList.toggle('done-arr',phone&&want);
     $('avgBtns').classList.toggle('dragok',shown&&!swim);
     // "+" cells to add a swimmer / a lane, and 减人, whenever the clock is not running
     $('avgBtns').classList.toggle('plus',!swim);$('avgRm').disabled=swim;
@@ -3709,6 +3804,11 @@ function saveCss(){saveTb()}
 let cssDraft={};
 function cssRender(){
   if($('view-tools').hidden||tb.tab!=='css')return;
+  if($('cssRosterTitle')){
+    const r=cfg.roster||[],n=r.length;
+    $('cssRosterTitle').textContent='学员名单（共 '+n+' 人 · 全站共用）';
+    $('cssRosterPreview').textContent=n?r.slice(0,12).join('、')+(n>12?' 等 '+n+' 人':''):'还没有名单。点右侧按钮批量粘贴一次，到边计时、分组测速和配速表都会自动带出。';
+  }
   const [d1,d2]=cssS.pair;
   // test distance choice
   const pr=$('cssPair');pr.innerHTML='';pr.style.gridTemplateColumns='repeat('+CSS_PAIRS.length+',minmax(0,1fr))';
@@ -3780,6 +3880,7 @@ $('cssSave').onclick=()=>{
   toast(ok?'已保存 '+ok+' 人的测试结果'+(bad?'；'+bad+' 人的成绩有问题，没有保存':''):bad?bad+' 人的成绩有问题，看表里的红字':'还没有填成绩');
 };
 $('cssRoster').onclick=()=>$('luRoster').onclick();
+if($('cssRosterTop'))$('cssRosterTop').onclick=()=>$('luRoster').onclick();
 $('cssDist').onchange=()=>{cssS.dist=+$('cssDist').value;saveCss();cssRender()};
 $('cssOff').onchange=()=>{const v=Math.round(+$('cssOff').value);if($('cssOff').value===''||!(v>=-15&&v<=30)){$('cssOff').value=cssOff(cssS.zone);return}cssS.off[cssS.zone]=v;saveCss();cssRender();tbRender(true)};
 $('cssRest').onchange=()=>{const v=Math.round(+$('cssRest').value);if($('cssRest').value===''||!(v>=0&&v<=300)){$('cssRest').value=cssRestOf(cssS.zone);return}cssS.rest[cssS.zone]=v;saveCss();cssRender()};
