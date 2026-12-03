@@ -1149,6 +1149,43 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8
 .rellist li{background:var(--sunk);border:0;border-radius:14px;padding:12px 14px;display:grid;gap:3px}
 .rellist li b{font-size:14.5px;color:var(--fg)}
 .rellist li small{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* ===== iOS Spring Transitions, Action Sheet & 1-Tap Flows (v2.3) ===== */
+@keyframes iosViewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes iosSheetUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes iosSheetPop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+@keyframes iosToastIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+.view:not([hidden]){animation:iosViewIn .24s cubic-bezier(.22,1,.36,1)}
+dialog.sheet[open]{animation:iosSheetPop .22s cubic-bezier(.22,1,.36,1)}
+@media (max-width:759px){
+  dialog.sheet[open]{animation:iosSheetUp .28s cubic-bezier(.32,.72,0,1)}
+  dialog.sheet::before{content:"";display:block;width:36px;height:4.5px;border-radius:999px;background:var(--line);margin:8px auto -2px;flex:none}
+}
+/* iOS Dynamic Island style top toast */
+.toast{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;background:rgba(28,28,30,.92);color:#FFFFFF;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:0.5px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.28);border-radius:999px;padding:10px 14px 10px 18px;font-size:14px;animation:iosToastIn .24s cubic-bezier(.22,1,.36,1)}
+.toast button{border:0;background:var(--accent);color:#FFFFFF;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+
+/* Clean iOS 3-button run toolbar on mobile/tablet (extras move into iOS Action Sheet) */
+@media (max-width:1023px){
+  #luBtn,#cfgbtn,#restart,#fs{display:none!important}
+  .rt-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+  .rt-tools .tbtn{flex-direction:row!important;justify-content:center;gap:6px;padding:9px 10px!important;font-size:13.5px!important;border-radius:12px}
+}
+@media (min-width:1024px){#runMoreBtn{display:none!important}}
+
+/* iOS Grouped Action Sheet rows */
+.iosmenu{display:grid;gap:0;background:var(--sunk);border-radius:16px;overflow:hidden}
+.iosmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px 16px;border:0;border-radius:0;background:transparent;color:var(--fg);font-size:15.5px;font-weight:600;border-bottom:0.5px solid var(--line2)}
+.iosmenu button:last-child{border-bottom:0}
+.iosmenu button:active{background:color-mix(in srgb,var(--accent) 12%,transparent);transform:none}
+.iosmenu button span.ml{display:flex;align-items:center;gap:10px}
+.iosmenu button small{color:var(--muted);font-size:13px;font-weight:500}
+
+/* Empty #run quick-start pills (0 extra hops) */
+.emptyacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.emptyacts button{border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;background:var(--accent-soft);color:var(--accent);border:0}
+.emptyacts button:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -1489,9 +1526,10 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8
         <button type="button" id="qeBtn" class="tbtn hl" aria-label="调整计划"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="tl keep">调整计划</span></button>
         <button type="button" id="luBtn" class="tbtn" aria-label="出发顺序"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 21v-1a6 6 0 0 0-4-5.6"/></svg><span class="tl">出发顺序</span></button>
         <button type="button" id="cfgbtn" class="tbtn" aria-label="提醒设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="tl" id="cfgbtnLabel">提醒设置</span></button>
-        <button type="button" id="sound" class="tbtn" aria-pressed="true" aria-label="提示音开关"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="mute" d="M3 3l18 18"/></svg><span class="tl" id="soundLabel">声音：开</span></button>
+        <button type="button" id="sound" class="tbtn" aria-pressed="true" aria-label="提示音开关"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="mute" d="M3 3l18 18"/></svg><span class="tl keep" id="soundLabel">声音：开</span></button>
         <button type="button" id="restart" class="tbtn" aria-label="重来本步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="tl">重来本步</span></button>
         <button type="button" id="fs" class="tbtn" aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="tl">全屏</span></button>
+        <button type="button" id="runMoreBtn" class="tbtn" aria-label="更多设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="tl keep">更多</span></button>
       </div>
     </div>
 
@@ -1519,6 +1557,10 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8
           <div class="next" id="nextBox">
             <div><span class="lbl">下一步</span><span id="next"></span></div>
             <span class="hint" id="hint"></span>
+          </div>
+          <div class="emptyacts" id="emptyActs" hidden>
+            <button type="button" id="emptyTpl">🎯 按场景选计划</button>
+            <button type="button" id="emptyVoice">📋 粘贴 / 语音导入</button>
           </div>
           <div class="doneacts" id="doneActs" hidden>
             <button type="button" id="doneSp">查看成绩表</button>
@@ -1575,6 +1617,21 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8
       </div>
     </div>
 
+    <dialog class="sheet" id="moreDlg" aria-labelledby="moreTitle">
+      <header>
+        <div><h2 id="moreTitle">池边控制与设置</h2><p>常用计时选项集中在这里，随时一键切换。</p></div>
+        <button type="button" class="x" id="moreClose" aria-label="关闭">✕</button>
+      </header>
+      <div class="cfgbody">
+        <div class="iosmenu">
+          <button type="button" id="moreLu"><span class="ml">👥 出发顺序与到边计时</span><small id="moreLuSub">设置泳道与名单 ›</small></button>
+          <button type="button" id="moreCfg"><span class="ml">🔔 语音与报时提醒</span><small id="moreCfgSub">哨声 / 倒数报时 ›</small></button>
+          <button type="button" id="moreTpl"><span class="ml">🎯 按场景一键换课</span><small>6 套专业模板 ›</small></button>
+          <button type="button" id="moreRestart"><span class="ml">↺ 重来本步计时</span><small>当前步骤归零</small></button>
+          <button type="button" id="moreFs"><span class="ml">⛶ 全屏大字模式</span><small>池边远看更清晰</small></button>
+        </div>
+      </div>
+    </dialog>
     <dialog class="sheet" id="qe" aria-labelledby="qeTitle">
       <header>
         <div><h2 id="qeTitle">现场调整计划</h2><p>改动马上生效，计时不中断；也会同步到「计划本」。</p></div>
@@ -2242,6 +2299,7 @@ function render(force){
     $('hr').hidden=!(st.phase==='group'&&st.kind!=='after');
     $('adj').hidden=!(st.dur&&(st.phase==='rest'||st.phase==='group'||st.phase==='ready'));
     const fin=st.phase==='done';$('nextBox').hidden=fin;$('doneActs').hidden=!(fin&&plan.length);
+    if($('emptyActs'))$('emptyActs').hidden=!!plan.length;
     if(fin)$('doneSp').hidden=$('doneCopy').hidden=!hasSplits(splitsData);
     $('skipTxt').textContent=st.phase==='free'?'到边':'下一步';$('skip').setAttribute('aria-label',st.phase==='free'?'到边，进入下一步':'下一步');
     $('skip').classList.toggle('hot',st.phase==='free'&&running);
@@ -2580,8 +2638,8 @@ function finishRecord(){if(!curRec)return;const r=lib.records.find(x=>x.id===cur
 function loadIntoPlan(p,name){
   const snap=plan.length&&JSON.stringify(plan)!==JSON.stringify(p)?snapshot():null;
   plan=clone(p);running=false;releaseWake();curRec=null;build();si=0;acc=0;lastCue=null;
-  changed();location.hash='#plan';
-  toast('已载入「'+name+'」',snap?{label:'撤销',fn:()=>undoTo(snap,'已恢复原来的计划')}:null);
+  changed();location.hash='#run';
+  toast('已载入「'+name+'」，点「开始」直接计时',{label:'去微调',fn:()=>{location.hash='#plan'}});
 }
 function renderLib(){
   const q=($('libSearch').value||'').trim().toLowerCase();
@@ -3428,7 +3486,8 @@ function renderTemplates(){
       plan=clone(parsed);running=false;releaseWake();curRec=null;build();si=0;acc=0;changed();
       const d=$('tplDlg');try{d.close()}catch(e){d.removeAttribute('open')}
       setBulkOpen(false);
-      toast('已载入「'+tpl.title+'」（'+parsed.length+' 组 · '+dist+' 米）',snap?{label:'撤销',fn:()=>undoTo(snap,'已恢复原来的计划')}:undefined);
+      location.hash='#run';
+      toast('已载入「'+tpl.title+'」，点「开始」即可开练',{label:'去微调',fn:()=>{location.hash='#plan'}});
     };
     box.appendChild(el);
   });
@@ -3439,6 +3498,29 @@ if($('openTplBtn'))$('openTplBtn').onclick=()=>{
 };
 if($('tplClose'))$('tplClose').onclick=()=>{const d=$('tplDlg');try{d.close()}catch(e){d.removeAttribute('open')}};
 if($('tplDlg'))$('tplDlg').addEventListener('click',e=>{if(e.target===$('tplDlg')){try{$('tplDlg').close()}catch(err){$('tplDlg').removeAttribute('open')}}});
+
+/* ---------- iOS Action Sheet & 1-Tap Empty State Shortcuts ---------- */
+(function(){
+  const closeMore=()=>{const d=$('moreDlg');if(d){try{d.close()}catch(e){d.removeAttribute('open')}}};
+  if($('runMoreBtn'))$('runMoreBtn').onclick=()=>{
+    if($('moreLuSub'))$('moreLuSub').textContent=(cfg.stagger?'间隔 '+cfg.gapSec+'秒 · ':'')+(cfg.lanes.reduce((a,l)=>a+l.n,0))+' 人 ›';
+    if($('moreCfgSub'))$('moreCfgSub').textContent=(cfg.sound==='both'?'哨声+语音':cfg.sound==='voice'?'语音':'哨声')+' ›';
+    const d=$('moreDlg');if(d&&!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+  };
+  if($('moreClose'))$('moreClose').onclick=closeMore;
+  if($('moreDlg'))$('moreDlg').addEventListener('click',e=>{if(e.target===$('moreDlg'))closeMore()});
+  const wire=(id,fn)=>{if($(id))$(id).onclick=()=>{closeMore();setTimeout(fn,40)}};
+  wire('moreLu',()=>$('luBtn').click());
+  wire('moreCfg',()=>$('cfgbtn').click());
+  wire('moreTpl',()=>$('openTplBtn').click());
+  wire('moreRestart',()=>$('restart').click());
+  wire('moreFs',()=>$('fs').click());
+  if($('emptyTpl'))$('emptyTpl').onclick=()=>$('openTplBtn').click();
+  if($('emptyVoice'))$('emptyVoice').onclick=()=>{
+    location.hash='#plan';
+    setTimeout(()=>{setBulkOpen(true);try{$('bulk').focus()}catch(e){}},120);
+  };
+})();
 
 function syncModebar(mode){
   document.querySelectorAll('.modebar a').forEach(a=>{
@@ -4562,13 +4644,14 @@ setInterval(tick,100);
 /* ---------- What's New Release Notes Push (bump RELEASE.ver on every update) ---------- */
 (function(){
   const RELEASE={
-    ver:'2.2.0',
-    date:'2026-12-03 重磅更新',
-    title:'全新 iOS 苹果原生风格界面上线',
+    ver:'2.3.0',
+    date:'2026-12-03 交互升级',
+    title:'iOS 丝滑动效与 1 步直达跳转优化',
     items:[
-      ['🍎 全新 iOS 原生设计语言','重构日/夜双主题（浅灰白分组卡片 / 纯黑 OLED 暗色）、原生毛玻璃顶栏与底部导航栏、苹果蓝主视觉与绿色拨动开关。'],
-      ['⏱ 更清晰的直立大屏计时表','全面采用 SF Pro / 苹方直立等宽大字号、胶囊式主控按钮与经典 iOS 分段切换条，池边强光与弱光都一目了然。'],
-      ['🎯 计划本场景模板 + 语音识别 + 自动间歇','保留并优化 6 套按学员情况选课模板、语音整段计划识别、分组测速自动间歇倒计时与 5 档专业 CSS 配速区。']
+      ['✨ 原生 iOS 过渡动效与灵动岛提示','页面切换、底部弹窗滑入（带顶部抓手）与顶部毛玻璃提示条全面加入 iOS 弹簧过渡动画，告别生硬闪跳。'],
+      ['⚡️ 选计划/载入课表 1 步直达开练','从「计划库」或「按场景选计划」载入课表后，自动直达「池边计时」准备开表（顶部提示条可 1 键回计划本微调）。'],
+      ['🎛 计时页顶部精简为 3 键 + iOS 菜单弹窗','手机/平板端把 6 个拥挤按钮收拢为「调整计划｜声音｜更多」，点「更多」弹出清晰大行 iOS 菜单，湿手更不易误触。'],
+      ['🚀 空计划页直接选课或语音导入','没计划时无需绕路，直接在计时页点「按场景选计划」或「粘贴/语音导入」一步到位。']
     ]
   };
   const SKEY_REL='swim-seen-ver-v1';
