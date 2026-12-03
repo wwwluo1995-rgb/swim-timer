@@ -1099,6 +1099,11 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
 .tplwhy{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
 .tplprev{margin:0;padding-left:18px;font-size:12.5px;color:var(--fg);opacity:.88;display:grid;gap:2px}
 .tplfoot{display:flex;justify-content:flex-end;margin-top:4px}
+.relver{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);margin-bottom:6px}
+.rellist{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rellist li{background:var(--sunk);border:1px solid var(--line2);border-radius:12px;padding:10px 13px;display:grid;gap:2px}
+.rellist li b{font-size:14.5px;color:var(--fg)}
+.rellist li small{font-size:13px;color:var(--muted);line-height:1.5}
 </style>
 </head>
 <body>
@@ -1182,6 +1187,18 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
         <button type="button" class="x" id="tplClose" aria-label="关闭">✕</button>
       </header>
       <div class="cfgbody"><div class="tpllist" id="tplList"></div></div>
+    </dialog>
+    <dialog class="sheet" id="relDlg" aria-labelledby="relTitle">
+      <header>
+        <div>
+          <span class="relver" id="relVer">v2.1</span>
+          <h2 id="relTitle">版本更新内容</h2>
+          <p id="relDate"></p>
+        </div>
+        <button type="button" class="x" id="relClose" aria-label="关闭">✕</button>
+      </header>
+      <div class="cfgbody"><ul class="rellist" id="relList"></ul></div>
+      <footer><span style="font-size:12px;color:var(--muted)">随时可在「计划库」底部查看更新日志</span><button type="button" class="primary" id="relOk">我知道了，开始使用</button></footer>
     </dialog>
 
 <div class="app">
@@ -1403,6 +1420,7 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
     <ol class="liblist" id="liblist"></ol>
     <div class="libfoot">
       <p class="libnote">计划库只保存在这台设备的浏览器里，清除浏览器数据会一起清掉。换设备或想留底，用「导出备份」存成文件，在另一台设备上「导入备份」。<span id="verLib"></span></p>
+      <button type="button" id="relOpenBtn">更新日志</button>
       <button type="button" id="bkExport">导出备份</button>
       <button type="button" id="bkImport">导入备份</button>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -4493,6 +4511,47 @@ setInterval(tick,100);
   }else{
     if(cached&&expired(cached)){saveLic(null);lock('您的授权已到期，请输入新的激活码续费')}
     else lock('');
+  }
+})();
+
+/* ---------- What's New Release Notes Push (bump RELEASE.ver on every update) ---------- */
+(function(){
+  const RELEASE={
+    ver:'2.1.0',
+    date:'2026-12-03 更新',
+    title:'泳鲨计时台 PRO 新版本已上线',
+    items:[
+      ['⏱ 分组测速支持自动间歇发令','新增「每趟间歇」和「组间休息」自动倒计时，全员到边自动倒数并响哨开下一趟/下一组，解放双手。'],
+      ['🎯 计划本新增「按场景选计划」模板库','内置后程掉速（EN3）、打基础（EN1）、速度爆发（VO2）、200/400专项、混合泳、赛前恢复 6 套专业课表，一键载入。'],
+      ['🗣 计划识别大幅增强（支持手机语音输入）','一整段带句号的语音文字、单句「三组8个50…」、包干/@出发、泳姿在前、休/歇简写都能自动拆组识别。'],
+      ['📊 修正个人配速表 5 档专业强度区','升级为标准 EN1 基础有氧 / EN2 有氧耐力 / EN3 乳酸阈 / VO2 最大摄氧 / 恢复，贴合专业游泳训练体系。']
+    ]
+  };
+  const SKEY_REL='swim-seen-ver-v1';
+  const dlg=$('relDlg');if(!dlg)return;
+  function fill(){
+    $('relVer').textContent='v'+RELEASE.ver;
+    $('relTitle').textContent=RELEASE.title;
+    $('relDate').textContent=RELEASE.date;
+    $('relList').innerHTML=RELEASE.items.map(([b,s])=>`<li><b>${b}</b><small>${s}</small></li>`).join('');
+  }
+  function openRel(){
+    fill();
+    if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+  }
+  function closeRel(){
+    try{localStorage.setItem(SKEY_REL,RELEASE.ver)}catch(e){}
+    try{dlg.close()}catch(e){dlg.removeAttribute('open')}
+  }
+  $('relOk').onclick=closeRel;
+  $('relClose').onclick=closeRel;
+  dlg.addEventListener('click',e=>{if(e.target===dlg)closeRel()});
+  if($('relOpenBtn'))$('relOpenBtn').onclick=openRel;
+  // Auto-push once per version (only when user is not blocked by the activation screen)
+  let seen='';try{seen=localStorage.getItem(SKEY_REL)||''}catch(e){}
+  const gate=$('licGate');
+  if(seen!==RELEASE.ver&&(!gate||gate.hidden)){
+    setTimeout(openRel,350);
   }
 })();
 </script>
