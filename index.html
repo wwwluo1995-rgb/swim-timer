@@ -18,7 +18,7 @@ body{margin:0;font:14px/1.5 system-ui,sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-<title>泳鲨训练计时台</title>
+<title>泳鲨计时台 PRO</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: side rail + deck; the run view is a high-contrast poolside scoreboard,
@@ -758,7 +758,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 2
 .csstbl small{display:block;color:var(--muted);font-size:11px;font-weight:500}
 .csstbl .err{color:var(--danger);font-size:12px;white-space:normal;text-align:left}
 .csstbl .big{font-family:var(--f-num);font-style:italic;font-weight:800;font-size:22px}
-.csszones{grid-template-columns:repeat(4,minmax(0,1fr))}
+.csszones{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cssctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .cssctl label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
 .cssctl select,.cssctl input{font-family:var(--f-num);font-size:18px;font-weight:600}
@@ -1121,7 +1121,7 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
               <p class="luoff" id="luGapHint" hidden>0 秒 = 不自动间隔。工具箱「分组平均」里是一批一批出发：每条道的 1 号是第 1 批，这一批到边后再按「出发」放下一批。训练计时页里是同一道的人一起出发。</p>
               
             </div>
-            <p class="luoff" id="luTgHint">每条道的目标时间在每一组里直接填（「制定计划」点开那一组，或训练中点「调整计划」），例：1 道 30、2 道 35。</p>
+            <p class="luoff" id="luTgHint">每条道的目标时间在每一组里直接填（「计划本」点开那一组，或训练中点「调整计划」），例：1 道 30、2 道 35。</p>
             <label class="tg" id="luSendRow"><input type="checkbox" id="luSend"><span class="sw" aria-hidden="true"></span><span><b>各道按自己的目标出发</b><small>间歇一样，目标不一样：快的道先出发，慢的道每趟晚出发几秒（例：1 道 30″、2 道 35″，间歇都是 15″ → 1 道每 45″ 出发，2 道每 50″ 出发）。关掉 = 各道一起按计划的目标出发。</small></span></label>
             <ol class="lanelist" id="luSlots"></ol>
             <button type="button" class="add" id="luAddLane">＋ 增加泳道（几道同时出发）</button>
@@ -1263,7 +1263,7 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
         <div class="tbtext"><b>分段秒表</b><span>一块表，按一下记一段，列出每段时间和累计，标出最快、最慢。</span><em id="tbStLap"></em></div>
       </a>
       <a class="tbcard" href="#tools/css">
-        <div class="tbthumb" aria-hidden="true"><div class="th-css"><span>EN1 有氧</span><b>1:30″00</b><span>EN2 阈值</span><b>1:24″00</b><span>EN3 最大摄氧</span><b>1:20″00</b></div></div>
+        <div class="tbthumb" aria-hidden="true"><div class="th-css"><span>EN1 基础有氧</span><b>1:30″00</b><span>EN3 乳酸阈</span><b>1:22″00</b><span>VO2 最大摄氧</span><b>1:19″00</b></div></div>
         <div class="tbtext"><b>CSS 配速</b><span>测 400 + 200，算出每个人的临界游速，按强度区给出个人目标时间和出发间隔。</span><em id="tbStCss"></em></div>
       </a>
     </div>
@@ -1497,7 +1497,7 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
 
     <dialog class="sheet" id="qe" aria-labelledby="qeTitle">
       <header>
-        <div><h2 id="qeTitle">现场调整计划</h2><p>改动马上生效，计时不中断；也会同步到「制定计划」。</p></div>
+        <div><h2 id="qeTitle">现场调整计划</h2><p>改动马上生效，计时不中断；也会同步到「计划本」。</p></div>
         <button type="button" class="x" id="qeclose" aria-label="关闭">✕</button>
       </header>
       <div class="cfgbody">
@@ -2096,7 +2096,7 @@ function render(force){
   const st=steps[si],it=plan[st.i],e=elapsed();
   $('panel').className='board ph-'+st.phase+(running?' running':'');
   $('chip').textContent=st.phase==='group'&&st.kind==='after'?'组后休息':CHIP[st.phase];
-  $('start').textContent=st.phase==='done'?(plan.length?'从头再来':'先制定计划'):running?'暂停':(acc>0?'继续':'开始');
+  $('start').textContent=st.phase==='done'?(plan.length?'从头再来':'去写计划'):running?'暂停':(acc>0?'继续':'开始');
   $('prev').disabled=si===0;$('skip').disabled=st.phase==='done';
   if(st.phase==='done'){
     $('title').textContent=plan.length?'今天的训练结束了':'还没有计划';
@@ -3989,18 +3989,22 @@ function tbSetupSync(){
 
 /* ---------- CSS (critical swim speed) ----------
    CSS = (long distance - short distance) / (long time - short time), in m/s; shown as seconds per 100 m.
-   Zones are offsets from that pace per 100 m (common practice, editable): EN1 aerobic +8, EN2 threshold +2,
-   EN3 VO2max -2, recovery +15. Target for a repeat = (pace + offset) x distance / 100. */
-const CSS_ZONES={EN1:{name:'EN1 有氧',off:8,rest:10,tip:'有氧基础：能说话的强度，长距离、短休息。'},
-  EN2:{name:'EN2 阈值',off:2,rest:15,tip:'乳酸阈：接近 CSS，能坚持 20–40 分钟的速度；例 10×100 休 15 秒。'},
-  EN3:{name:'EN3 最大摄氧',off:-2,rest:0,tip:'最大摄氧：比 CSS 快，休息约等于游的时间（休息填 0 = 休息和游的时间一样长）。'},
-  REC:{name:'恢复',off:15,rest:10,tip:'恢复游：放松、技术为主。'}};
+   Zones are offsets from that pace per 100 m (editable):
+   EN1 基础有氧 +8, EN2 有氧耐力 +4, EN3 乳酸阈 0, VO2 最大摄氧 -3, REC 恢复 +15.
+   Target for a repeat = (pace + offset) x distance / 100. */
+const CSS_ZONES={
+  EN1:{name:'EN1 基础有氧',off:8,rest:10,tip:'基础有氧：低强度有氧打底，长距离、短休息。'},
+  EN2:{name:'EN2 有氧耐力',off:4,rest:15,tip:'有氧耐力 / 混氧过渡：中高强度稳定配速游。'},
+  EN3:{name:'EN3 乳酸阈',off:0,rest:15,tip:'乳酸阈（临界游速 CSS）：能坚持 20–40 分钟的最高稳定速度；例 10×100 休 15 秒。'},
+  VO2:{name:'VO2 最大摄氧',off:-3,rest:0,tip:'最大摄氧量：比 CSS 快，高心率刺激，休息约等于游进时间（休息填 0 = 游休 1:1）。'},
+  REC:{name:'恢复',off:15,rest:10,tip:'恢复游：放松、技术、积极排酸为主。'}
+};
 const CSS_PAIRS=[[400,200],[200,100],[200,50]];
 if(!tb.css||typeof tb.css!=='object')tb.css={};
 const cssS=tb.css;
 if(!cssS.res||typeof cssS.res!=='object')cssS.res={};          // name -> [{at,d1,t1,d2,t2}], oldest first
 if(!Array.isArray(cssS.pair))cssS.pair=[400,200];
-if(!CSS_ZONES[cssS.zone])cssS.zone='EN2';
+if(!CSS_ZONES[cssS.zone])cssS.zone='EN3';
 if(!cssS.off||typeof cssS.off!=='object')cssS.off={};
 if(!cssS.rest||typeof cssS.rest!=='object')cssS.rest={};
 if(!cssS.dist)cssS.dist=100;
