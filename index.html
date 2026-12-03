@@ -1166,13 +1166,14 @@ dialog.sheet[open]{animation:iosSheetPop .22s cubic-bezier(.22,1,.36,1)}
 .toast{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;background:rgba(28,28,30,.92);color:#FFFFFF;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:0.5px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.28);border-radius:999px;padding:10px 14px 10px 18px;font-size:14px;animation:iosToastIn .24s cubic-bezier(.22,1,.36,1)}
 .toast button{border:0;background:var(--accent);color:#FFFFFF;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
 
-/* Clean iOS 3-button run toolbar on mobile/tablet (extras move into iOS Action Sheet) */
+/* Clean iOS 3x2 Control Center grid on mobile/tablet: all 6 poolside actions 1-tap direct, zero hidden menus */
 @media (max-width:1023px){
-  #luBtn,#cfgbtn,#restart,#fs{display:none!important}
-  .rt-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-  .rt-tools .tbtn{flex-direction:row!important;justify-content:center;gap:6px;padding:9px 10px!important;font-size:13.5px!important;border-radius:12px}
+  .rt-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+  .rt-tools .tbtn{flex-direction:row!important;justify-content:center;gap:5px;padding:8px 6px!important;font-size:12.5px!important;border-radius:11px;min-width:0}
+  .rt-tools .tbtn svg{width:15px;height:15px}
+  .rt-tools .tbtn .tl{display:inline!important}
 }
-@media (min-width:1024px){#runMoreBtn{display:none!important}}
+#runMoreBtn{display:none!important}
 
 /* iOS Grouped Action Sheet rows */
 .iosmenu{display:grid;gap:0;background:var(--sunk);border-radius:16px;overflow:hidden}
@@ -4644,14 +4645,12 @@ setInterval(tick,100);
 /* ---------- What's New Release Notes Push (bump RELEASE.ver on every update) ---------- */
 (function(){
   const RELEASE={
-    ver:'2.3.0',
-    date:'2026-12-03 交互升级',
-    title:'iOS 丝滑动效与 1 步直达跳转优化',
+    ver:'2.3.1',
+    date:'2026-12-03 快速优化',
+    title:'池边 6 项高频控制恢复 1 步直达',
     items:[
-      ['✨ 原生 iOS 过渡动效与灵动岛提示','页面切换、底部弹窗滑入（带顶部抓手）与顶部毛玻璃提示条全面加入 iOS 弹簧过渡动画，告别生硬闪跳。'],
-      ['⚡️ 选计划/载入课表 1 步直达开练','从「计划库」或「按场景选计划」载入课表后，自动直达「池边计时」准备开表（顶部提示条可 1 键回计划本微调）。'],
-      ['🎛 计时页顶部精简为 3 键 + iOS 菜单弹窗','手机/平板端把 6 个拥挤按钮收拢为「调整计划｜声音｜更多」，点「更多」弹出清晰大行 iOS 菜单，湿手更不易误触。'],
-      ['🚀 空计划页直接选课或语音导入','没计划时无需绕路，直接在计时页点「按场景选计划」或「粘贴/语音导入」一步到位。']
+      ['⚡️ 取消二级「更多」菜单，全部 1 步直达','「调整计划、出发顺序、提醒设置、声音、重来本步、全屏」全部恢复为池边 1 键直达（3×2 iOS 控制中心大按钮排布），带训争分夺秒不绕路。'],
+      ['✨ 保留 iOS 丝滑动效与 1 步选课跳转','页面弹簧过渡、底部弹窗滑入、灵动岛顶部提示条及选课 1 步直达开练全部保留。']
     ]
   };
   const SKEY_REL='swim-seen-ver-v1';
