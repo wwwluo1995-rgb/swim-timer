@@ -777,7 +777,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 2
 .tgo{font-size:17px;padding:12px 26px;justify-self:start}
 .avg{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .avgside{--ph:var(--p-ready);background:radial-gradient(120% 80% at 50% 0%,var(--board2),var(--board) 70%);color:var(--boardfg);border:1px solid var(--boardline);border-radius:18px;box-shadow:var(--boardshadow);padding:14px;display:grid;gap:10px;align-content:start}
-.avgside.t-swim{--ph:var(--p-swim)}.avgside.t-set{--ph:var(--p-group)}
+.avgside.t-swim{--ph:var(--p-swim)}.avgside.t-set{--ph:var(--p-group)}.avgside.t-rest{--ph:var(--p-rest)}
 .avgpos{display:grid;gap:2px;font-variant-numeric:tabular-nums;min-width:0}
 .avgpos b{font-family:var(--f-num);font-size:26px;font-weight:700;line-height:1.1;color:var(--ph)}
 .avgpos small{color:var(--boardmuted);font-size:13px}
@@ -3768,10 +3768,12 @@ document.addEventListener('dragstart',e=>{if(arrDrag)e.preventDefault()});
       copy-as-text and backup all work unchanged.
    2) Split (lap) stopwatch. */
 const TBKEY='swim-tools-v1';
-const tb=Object.assign({sets:3,reps:6,dist:25,tab:'avg',sess:null,lap:{acc:0,wall:0,run:false,laps:[]}},(()=>{try{return JSON.parse(localStorage.getItem(TBKEY))||{}}catch(e){return{}}})());
+const tb=Object.assign({sets:3,reps:6,dist:25,repRest:0,setRest:0,tab:'avg',sess:null,lap:{acc:0,wall:0,run:false,laps:[]}},(()=>{try{return JSON.parse(localStorage.getItem(TBKEY))||{}}catch(e){return{}}})());
 if(!tb.lap||!Array.isArray(tb.lap.laps))tb.lap={acc:0,wall:0,run:false,laps:[]};
+if(typeof tb.repRest!=='number')tb.repRest=0;
+if(typeof tb.setRest!=='number')tb.setRest=0;
 function saveTb(){try{localStorage.setItem(TBKEY,JSON.stringify(tb))}catch(e){}}
-let tbT0=0,tbStag=1,tbLast=[],tbData={},tbGridKey='',tbWaveT=[],tbFrozen=0,tbAuto=null;
+let tbT0=0,tbStag=1,tbLast=[],tbData={},tbGridKey='',tbWaveT=[],tbFrozen=0,tbAuto=null,tbRestEnd=0,tbRestNext='',tbRestCue=null;
 // start gap 0 = no automatic stagger: the coach sends off one batch (the same start position in every lane) at a time
 const tbWaves=()=>cfg.gapSec===0;
 const tbMaxN=()=>Math.max(...cfg.lanes.map(l=>l.n));
@@ -3828,11 +3830,17 @@ function tbGo(){
   if(tbWaves())tbWaveT[s.wave]=tbT0;
   notify(()=>beep(1320,600),(tbWaves()?Math.min(s.wave,10):1)+' 号出发');holdWake();saveTb();tbRender(true);
 }
+function tbStartRest(nextKind,sec){
+  const s=tb.sess;if(!s||!(sec>0))return;
+  s.phase='rest';tbRestNext=nextKind;tbRestEnd=now()+sec*1000;tbRestCue=null;
+  holdWake();saveTb();tbRender(true);
+}
 function tbSetDone(){
   const s=tb.sess;s.phase='setdone';tbFrozen=0;tbAuto=null;releaseWake();
   if(tb.perSet&&s.set<s.sets-1){tb.tray=true;$('avgTray').innerHTML='';setTimeout(()=>{if(tb.sess&&tb.sess.phase==='setdone')toast('下一组可以重新排人：直接拖名字卡片，排好再出发')},0)}
-  if(s.set>=s.sets-1){const r=tbRec();if(r&&!r.done){r.done=true;r.end=Date.now();saveLib()}notify(()=>beep(990,200,3,100),'训练完成')}
-  else notify(()=>beep(900,140,2,80),'');
+  if(s.set>=s.sets-1){const r=tbRec();if(r&&!r.done){r.done=true;r.end=Date.now();saveLib()}notify(()=>beep(990,200,3,100),'训练完成');saveTb();tbRender(true);return}
+  notify(()=>beep(900,140,2,80),'');
+  if(tb.setRest>0){tbStartRest('set',tb.setRest);return}
   saveTb();tbRender(true);
 }
 // to the next rep (send = also send it off) or, after the last rep, close the set
@@ -3845,6 +3853,11 @@ function tbNextRep(send){
 // the big button always moves forward to the next thing that has not been timed
 function tbMain(){
   const s=tb.sess;if(!s)return;audio();
+  if(s.phase==='rest'){
+    if(tbRestNext==='set'){tbPoint(s.set+1,1);tbBeginRep()}
+    else tbNextRep(true);
+    return;
+  }
   if(s.phase==='setdone'){if(s.set<s.sets-1){tbPoint(s.set+1,1);tbBeginRep()}else tbFinish();return}
   if(s.phase==='swim'&&now()-tbT0<3000){toast('刚出发，3 秒内不会再出发（防止连按）');return}
   const waves=tbWaves(),mx=tbMaxN();
@@ -3857,8 +3870,23 @@ function tbHalt(auto){
   const s=tb.sess,fr=tbElapsed();
   tbAuto=auto?{set:s.set,rep:s.rep,wave:s.wave}:null;
   s.phase='idle';if(tbWaves())s.wave++;tbFrozen=fr;releaseWake();saveTb();
+  if(auto){
+    const repOver=!tbWaves()||s.wave>tbMaxN();
+    if(repOver){
+      if(s.rep<s.reps&&tb.repRest>0){tbStartRest('rep',tb.repRest);return}
+      if(s.rep>=s.reps&&(tb.setRest>0||s.set>=s.sets-1)){tbSetDone();return}
+    }
+  }
 }
-function tbStop(){const s=tb.sess;if(!s||s.phase!=='swim')return;tbHalt(false);tbRender(true);toast('已停表，成绩保留')}
+function tbStop(){
+  const s=tb.sess;if(!s)return;
+  if(s.phase==='rest'){
+    s.phase=tbRestNext==='set'?'setdone':'idle';releaseWake();saveTb();tbRender(true);
+    toast('已暂停自动倒计时，可随时手动点出发');return;
+  }
+  if(s.phase!=='swim')return;
+  tbHalt(false);tbRender(true);toast('已停表，成绩保留');
+}
 function tbRedo(){
   const s=tb.sess;if(!s||s.phase==='setdone')return;
   tbRepKeys(s.set,s.rep).forEach(k=>delete tbData[k]);tbPoint(s.set,s.rep);releaseWake();saveLib();saveTb();tbRender(true);
@@ -3941,6 +3969,18 @@ function tbUndo(){
 function tbLanesChanged(){tbGridKey='';if(!$('view-tools').hidden)tbRender(true)}
 function tbTick(){
   const s=tb.sess;if(!s)return;
+  if(s.phase==='rest'){
+    const remMs=tbRestEnd-now();
+    const remSec=Math.ceil(remMs/1000);
+    if(remSec>=1&&remSec<=5&&remSec!==tbRestCue){tbRestCue=remSec;notify(()=>beep(1100,120),String(remSec),true)}
+    if(remMs<=0){
+      if(tbRestNext==='set'){tbPoint(s.set+1,1);tbBeginRep()}
+      else tbNextRep(true);
+      return;
+    }
+    if(!$('view-tools').hidden&&tb.tab==='avg')tbRender(false);
+    return;
+  }
   if(s.phase==='swim'&&!tbWaves()){
     const k=Math.floor(tbElapsed()/1000/cfg.gapSec),mx=tbMaxN();
     if(k>=tbStag&&k<mx){tbStag=k+1;staggerCue(k+1)}
@@ -3975,14 +4015,16 @@ function tbRender(force){
   if(force&&tb.tab==='css'&&typeof cssRender==='function')cssRender();
   $('avgSetup').hidden=!!s;$('avgLive').hidden=!s;
   if(!s){if(force)tbSetupSync();return}
-  const e=tbElapsed(),swim=s.phase==='swim',setdone=s.phase==='setdone',has=tbHas(s.set,s.rep),mx=tbMaxN(),waves=tbWaves(),live=rawLineup();
-  const repDone=!swim&&!setdone&&(waves?s.wave>mx:!!s.begun);     // nothing left to send in this rep
-  $('avgClock').textContent=fmtTenth(swim?e:tbFrozen);
+  const e=tbElapsed(),swim=s.phase==='swim',resting=s.phase==='rest',setdone=s.phase==='setdone',has=tbHas(s.set,s.rep),mx=tbMaxN(),waves=tbWaves(),live=rawLineup();
+  const repDone=!swim&&!resting&&!setdone&&(waves?s.wave>mx:!!s.begun);     // nothing left to send in this rep
+  $('avgClock').textContent=resting?fmt(Math.max(0,Math.ceil((tbRestEnd-now())/1000))):fmtTenth(swim?e:tbFrozen);
   if(swim){
     const ex=tbExpected(),total=ex.length,arrived=ex.filter(([l,k])=>(tbData[spKey(s.set,s.rep,l)]||[])[k]!=null).length;
     if(waves)$('avgMsg').textContent='第 '+s.wave+' 批 / 共 '+mx+' 批 · 这一批已到边 '+arrived+' / '+total+' · 都到边后自动停表';
     else{const gone=Math.min(mx,Math.floor(e/1000/cfg.gapSec)+1);
       $('avgMsg').textContent='已到边 '+arrived+' / '+total+(gone<mx?' · '+(gone+1)+' 号 '+Math.ceil(cfg.gapSec-(e/1000)%cfg.gapSec)+' 秒后出发':' · 都到边后自动停表')}
+  }else if(resting){
+    $('avgMsg').textContent=(tbRestNext==='set'?'组间休息倒计时中，归零后自动开始第 '+(s.set+2)+' 组':'趟间休息倒计时中，归零后自动出发第 '+(s.rep+1)+' 趟')+'（点上方按钮可提前出发，点「停表」暂停）';
   }
   const sk=JSON.stringify(allLaneNames());
   if(force||sk!==tbGridKey){
@@ -4002,22 +4044,23 @@ function tbRender(force){
     if(shown&&(was||!tray.firstChild||tall!==wasTall))arrRefresh('avgBtns');
     if(swim&&arrSel){arrSel=null;$('avgBtns').querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'))}
     fitGrid($('avgBox'),$('avgBtns'));
-    $('avgSide').className='avgside'+(swim?' t-swim':setdone?' t-set':'');
-    $('avgPos').textContent=setdone?'第 '+(s.set+1)+' 组完成':'第 '+(s.set+1)+' 组 · 第 '+s.rep+' 趟';
-    $('avgPos2').textContent='共 '+s.sets+' 组 × '+s.reps+' 趟 · 每趟 '+s.dist+' 米'+(tb.zone&&CSS_ZONES[tb.zone]?' · 按 '+CSS_ZONES[tb.zone].name+' 个人配速':'');
+    $('avgSide').className='avgside'+(swim?' t-swim':resting?' t-rest':setdone?' t-set':'');
+    $('avgPos').textContent=resting?(tbRestNext==='set'?'第 '+(s.set+1)+' 组完成 · 组间休息':'第 '+(s.set+1)+' 组 · 趟间休息'):setdone?'第 '+(s.set+1)+' 组完成':'第 '+(s.set+1)+' 组 · 第 '+s.rep+' 趟';
+    $('avgPos2').textContent='共 '+s.sets+' 组 × '+s.reps+' 趟 · 每趟 '+s.dist+' 米'+(tb.repRest?' · 趟休 '+fmtShort(tb.repRest):'')+(tb.setRest?' · 组休 '+fmtShort(tb.setRest):'')+(tb.zone&&CSS_ZONES[tb.zone]?' · 按 '+CSS_ZONES[tb.zone].name+' 个人配速':'');
     $('avgRep').textContent=setdone?'第 '+(s.set+1)+' 组每人平均':'第 '+(s.set+1)+' 组 · 第 '+s.rep+' 趟'+(waves&&swim?' · 第 '+s.wave+' 批':'');
     const last=s.set>=s.sets-1,w1=waves?' 第 1 批':'';
     const nextTxt=s.rep<s.reps?'出发 · 第 '+(s.rep+1)+' 趟'+w1:last?'全部结束 · 算平均':'本组结束 · 算平均';
-    $('avgMain').textContent=setdone?(last?'保存并结束':'第 '+(s.set+2)+' 组出发 · 第 1 趟'+w1)
+    $('avgMain').textContent=resting?(tbRestNext==='set'?'立即开始第 '+(s.set+2)+' 组':'立即出发 · 第 '+(s.rep+1)+' 趟')
+      :setdone?(last?'保存并结束':'第 '+(s.set+2)+' 组出发 · 第 1 趟'+w1)
       :swim?(waves&&s.wave<mx?'出发 · 第 '+(s.wave+1)+' 批':nextTxt)
       :repDone?nextTxt
       :waves?(s.begun?'出发 · 第 '+s.wave+' 批':'出发 · 第 '+s.rep+' 趟 第 '+s.wave+' 批'):'出发 · 第 '+s.rep+' 趟';
-    if(!swim)$('avgMsg').textContent=setdone?(last?'全部游完了。下面是每个人各组的平均。':'这一组的平均算好了，下一组每一趟都和它比，慢了标红。')
+    if(!swim&&!resting)$('avgMsg').textContent=setdone?(last?'全部游完了。下面是每个人各组的平均。':'这一组的平均算好了，下一组每一趟都和它比，慢了标红。')
       :repDone?(waves?'这一趟每一批都游完了，已停表。':'这一趟已停表，成绩保留。')
       :waves&&s.begun?'第 '+(s.wave-1)+' 批已停表。按「出发」放第 '+s.wave+' 批。'
       :waves?'间隔 0 秒：一批一批出发。出发后只能记这一批的人，都到边自动停表，再按「出发」放下一批。':'1 号随哨声出发，之后每隔 '+cfg.gapSec+' 秒一人；各道同时出发，都到边后自动停表。';
-    $('avgStop').disabled=!swim;$('avgRedo').disabled=setdone||!(swim||s.begun||has);$('avgBack').disabled=swim||(!setdone&&s.set===0&&s.rep===1);
-    $('avgNext').disabled=setdone;$('avgSkipW').hidden=!waves;$('avgSkipW').disabled=swim||setdone||s.wave>mx;
+    $('avgStop').disabled=!(swim||resting);$('avgRedo').disabled=setdone||resting||!(swim||s.begun||has);$('avgBack').disabled=swim||resting||(!setdone&&s.set===0&&s.rep===1);
+    $('avgNext').disabled=setdone||resting;$('avgSkipW').hidden=!waves;$('avgSkipW').disabled=swim||resting||setdone||s.wave>mx;
     $('avgUndo').disabled=!tbLast.length;
     tbResults();
   }
@@ -4096,14 +4139,14 @@ function tbSetupSync(){
 }
 (function(){
   // setup steppers
-  const step=(host,label,hint,get,set,lo,hi,fmtv)=>{
+  const step=(host,label,hint,get,set,lo,hi,fmtv,inc=1)=>{
     const row=document.createElement('div');row.className='stp';
     row.innerHTML='<div class="stl"><b></b><small></small></div><div class="stc"><button type="button">−</button><output></output><button type="button">+</button></div>';
     row.querySelector('b').textContent=label;row.querySelector('small').textContent=hint;
     const [m,p]=row.querySelectorAll('button'),out=row.querySelector('output');
     const show=()=>{out.textContent=fmtv?fmtv(get()):get();m.disabled=get()<=lo;p.disabled=get()>=hi};
-    m.setAttribute('aria-label',label+'减 1');p.setAttribute('aria-label',label+'加 1');
-    m.onclick=()=>{set(Math.max(lo,get()-1));show()};p.onclick=()=>{set(Math.min(hi,get()+1));show()};
+    m.setAttribute('aria-label',label+'减 '+inc);p.setAttribute('aria-label',label+'加 '+inc);
+    m.onclick=()=>{set(Math.max(lo,get()-inc));show()};p.onclick=()=>{set(Math.min(hi,get()+inc));show()};
     row._show=show;show();host.appendChild(row);
   };
   const h1=$('avgSteps'),h2=$('avgSteps2');
@@ -4118,6 +4161,8 @@ function tbSetupSync(){
     while(cfg.lanes.length<v)cfg.lanes.push({n:cfg.lanes[cfg.lanes.length-1].n,lineup:[]});
     cfg.lanes.length=v;lineupChanged()},1,8);
   step(h2,'出发间隔','0 = 一批一批，按一次出发一批',()=>cfg.gapSec,v=>{cfg.gapSec=v;lineupChanged()},0,60,v=>v+' 秒');
+  step(h2,'每趟间歇','0 = 手动点出发；设秒数则到边后自动倒计时发令',()=>tb.repRest,v=>{tb.repRest=v;saveTb()},0,300,v=>v?v+' 秒':'手动',5);
+  step(h2,'组间休息','0 = 手动点下一组；设秒数则本组结束自动倒计时开下一组',()=>tb.setRest,v=>{tb.setRest=v;saveTb()},0,600,v=>v?fmtShort(v):'手动',15);
   $('avgRoster').onclick=()=>$('luRoster').onclick();
   $('avgArr').onclick=()=>{tb.tray=!trayWant();saveTb();arrSel=null;tbRender(true)};
   $('avgNext').onclick=tbSkipRep;$('avgSkipW').onclick=tbSkipWave;

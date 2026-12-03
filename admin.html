@@ -111,12 +111,19 @@ details.subbox summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var
         </label>
       </div>
       <div>
-        <div style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px">授权时长</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px">授权时长（可点快捷项或直接填任意天数）</div>
         <div class="presets" id="durPresets">
-          <button type="button" data-type="trial" data-days="7">7 天试用</button>
-          <button type="button" data-type="annual" data-days="365" class="on">1 年标准版</button>
-          <button type="button" data-type="annual" data-days="730">2 年版</button>
+          <button type="button" data-type="trial" data-days="3">3 天</button>
+          <button type="button" data-type="trial" data-days="5">5 天</button>
+          <button type="button" data-type="trial" data-days="7">7 天</button>
+          <button type="button" data-type="custom" data-days="30">30 天</button>
+          <button type="button" data-type="annual" data-days="365" class="on">1 年</button>
           <button type="button" data-type="lifetime" data-days="0">永久买断</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+          <span style="font-size:13px;color:var(--muted);white-space:nowrap">自定义天数：</span>
+          <input type="number" id="fDays" value="365" min="0" max="3650" inputmode="numeric" style="max-width:120px" aria-label="自定义授权天数">
+          <span style="font-size:12.5px;color:var(--muted)">天（填 0 = 永久有效）</span>
         </div>
       </div>
       <label class="fld">内部备注（可选，客户不可见）
@@ -407,6 +414,7 @@ function renderList(){
         <button type="button" class="sm" data-act="plans">查看云端计划</button>
         <button type="button" class="sm" data-act="copycode">仅复制码</button>
         <button type="button" class="sm" data-act="unbind">解绑设备（换机用）</button>
+        <button type="button" class="sm" data-act="ext30">续费 +30 天</button>
         <button type="button" class="sm" data-act="extend">续费 +1 年</button>
         <button type="button" class="sm ${it.active ? 'danger' : ''}" data-act="toggle">${it.active ? '停用' : '恢复启用'}</button>
       </div>
@@ -417,6 +425,11 @@ function renderList(){
     el.querySelector('[data-act="unbind"]').onclick = async () => {
       await api('/admin/licenses/' + encodeURIComponent(it.code) + '/unbind', { method: 'POST', body: '{}' });
       toast('已清空该激活码的设备绑定，客户可在新手机重新激活');
+      loadList();
+    };
+    el.querySelector('[data-act="ext30"]').onclick = async () => {
+      await api('/admin/licenses/' + encodeURIComponent(it.code) + '/extend', { method: 'POST', body: JSON.stringify({ days: 30 }) });
+      toast('已为 ' + it.code + ' 续期 30 天');
       loadList();
     };
     el.querySelector('[data-act="extend"]').onclick = async () => {
@@ -438,8 +451,14 @@ $('durPresets').querySelectorAll('button').forEach(b => {
     $('durPresets').querySelectorAll('button').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
     selPlan = { type: b.dataset.type, days: +b.dataset.days };
+    if($('fDays')) $('fDays').value = String(+b.dataset.days);
   };
 });
+if($('fDays')) $('fDays').oninput = () => {
+  const v = Math.max(0, Math.min(3650, parseInt($('fDays').value || '0', 10) || 0));
+  selPlan = { type: v === 0 ? 'lifetime' : 'custom', days: v };
+  $('durPresets').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.days === v));
+};
 
 $('createBtn').onclick = async () => {
   const label = $('fLabel').value.trim();
