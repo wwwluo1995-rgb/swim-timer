@@ -1075,9 +1075,35 @@ select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-righ
 .actionbar{border-radius:16px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.16)}
 .item{border-radius:14px}.item::before{width:4px}
 dialog.sheet{border-radius:20px;border:1px solid var(--line)}
+
+/* PRO License Activation Gate */
+.licgate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(85% 60% at 50% 0%,color-mix(in srgb,var(--accent) 14%,var(--bg)),var(--bg) 75%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow-y:auto}
+.liccard{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 24px;box-shadow:0 24px 64px rgba(0,0,0,.4);display:grid;gap:16px;text-align:center}
+.liclogo{width:54px;height:54px;border-radius:15px;margin:0 auto;overflow:hidden;box-shadow:0 8px 24px rgba(6,182,212,.3)}
+.liccard h2{margin:0;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px}
+.liccard p.licsub{margin:-8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.licinp{width:100%;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:800;letter-spacing:.1em;padding:13px 14px;border-radius:13px;background:var(--sunk);border:1.5px solid var(--line);color:var(--fg);text-transform:uppercase}
+.licinp:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.licerr{margin:-6px 0 0;color:var(--danger);font-size:13px;font-weight:600;min-height:1.3em}
+.licgo{width:100%;padding:14px;font-size:17px;font-weight:800;border-radius:13px}
+.lictip{margin:0;font-size:12px;color:var(--muted);line-height:1.6;padding-top:10px;border-top:1px solid var(--line2)}
+.licbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:14px;font-size:13px}
+.licbar b{color:var(--accent)}
+.licbar small{color:var(--muted);margin-left:8px}
 </style>
 </head>
 <body>
+<div class="licgate" id="licGate" hidden role="dialog" aria-modal="true" aria-labelledby="licTitle">
+  <div class="liccard">
+    <div class="liclogo"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ysg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#ysg3)"/><path d="M21 8h6M24 8v3" stroke="#e0f7ff" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="26" r="13.5" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.4"/><path d="M16.5 31c3.8-1.4 6.6-6.8 8.3-13.5 2.4 4.8 5.2 9.4 9.7 13.5-4.3-1.4-8.4-1.8-18 0z" fill="#ffffff"/><path d="M12 35.5c3 0 3.5 2 6.5 2s3.5-2 6.5-2 3.5 2 6.5 2 3.5-2 6.5-2" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <h2 id="licTitle">泳鲨计时台 <span class="protag">PRO</span></h2>
+    <p class="licsub">请输入您的专属激活码解锁使用。<br>激活后本设备自动记住，池边无网络也可正常计时。</p>
+    <input type="text" id="licInput" class="licinp" placeholder="YS-XXXX-XXXX" maxlength="16" autocomplete="off" spellcheck="false" aria-label="激活码">
+    <p class="licerr" id="licErr" role="alert"></p>
+    <button type="button" class="primary licgo" id="licBtn">立即激活</button>
+    <p class="lictip">💡 激活后，iPhone 请点 Safari 底部「分享」→「添加到主屏幕」，即可像独立 App 一样全屏使用。</p>
+  </div>
+</div>
 <div class="shade" id="spShade" hidden></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastAct" hidden></button></div>
 <dialog class="sheet" id="luDlg" aria-labelledby="luTitle">
@@ -1363,6 +1389,10 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
       <button type="button" id="bkExport">导出备份</button>
       <button type="button" id="bkImport">导入备份</button>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="licbar" id="licStatusBar" hidden>
+      <div><b id="licStatusLabel">PRO 已授权</b><small id="licStatusExp"></small></div>
+      <button type="button" class="sm" id="licSwitchBtn">切换激活码</button>
     </div>
   </section>
 
@@ -4042,6 +4072,85 @@ build();renderCards();renderProg();renderMeta();go(0);restoreSession();booted=tr
 verLabel();
 setTimeout(()=>checkUpdate(true),800);
 setInterval(tick,100);
+
+/* ---------- PRO License Gate (enabled when server injects swim-license meta tag) ---------- */
+(function(){
+  const enabled=!!document.querySelector('meta[name="swim-license"][content="on"]');
+  if(!enabled)return;
+  const LKEY='swim-license-v1',DKEY='swim-device-id-v1';
+  const apiBase=location.pathname.replace(/\/(index\.html)?$/,'')+'/api';
+  const gate=$('licGate'),inp=$('licInput'),err=$('licErr'),btn=$('licBtn'),bar=$('licStatusBar');
+  function devId(){
+    let id='';try{id=localStorage.getItem(DKEY)||''}catch(e){}
+    if(!id){id='dev-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem(DKEY,id)}catch(e){}}
+    return id;
+  }
+  function devName(){
+    const ua=navigator.userAgent||'';
+    if(/iPhone/i.test(ua))return 'iPhone';
+    if(/iPad/i.test(ua))return 'iPad';
+    if(/Android/i.test(ua))return 'Android 手机';
+    if(/Mac/i.test(ua))return 'Mac 电脑';
+    if(/Windows/i.test(ua))return 'Windows 电脑';
+    return '浏览器设备';
+  }
+  function loadLic(){try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){return null}}
+  function saveLic(d){try{if(d)localStorage.setItem(LKEY,JSON.stringify(d));else localStorage.removeItem(LKEY)}catch(e){}}
+  function expired(d){if(!d||!d.expires_at)return false;const t=Date.parse(d.expires_at);return !isNaN(t)&&Date.now()>t}
+  function fmtExp(iso){if(!iso)return '永久有效';const d=new Date(iso);return isNaN(d)?iso:('有效期至 '+d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()))}
+  function showStatus(d){
+    if(!bar)return;
+    if(!d){bar.hidden=true;return}
+    bar.hidden=false;
+    $('licStatusLabel').textContent='PRO 已授权：'+(d.label||'正式用户')+'（'+d.code+'）';
+    $('licStatusExp').textContent=fmtExp(d.expires_at);
+  }
+  function lock(msg){
+    gate.hidden=false;err.textContent=msg||'';showStatus(null);
+    setTimeout(()=>{try{inp.focus()}catch(e){}},60);
+  }
+  function unlock(d){
+    gate.hidden=true;err.textContent='';saveLic(d);showStatus(d);
+  }
+  inp.addEventListener('input',()=>{
+    const raw=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(raw.startsWith('YS')&&raw.length>2){
+      const p1=raw.slice(2,6),p2=raw.slice(6,10);
+      inp.value='YS-'+p1+(p2?'-'+p2:'');
+    }
+    err.textContent='';
+  });
+  async function doActivate(){
+    const code=inp.value.trim().toUpperCase();
+    if(code.length<6){err.textContent='请输入完整的激活码（如 YS-XXXX-XXXX）';return}
+    btn.disabled=true;btn.textContent='正在验证…';err.textContent='';
+    try{
+      const r=await fetch(apiBase+'/activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,device_id:devId(),device_name:devName()})});
+      const d=await r.json();
+      if(d.valid){unlock(d);toast('激活成功，欢迎使用泳鲨计时台 PRO');}
+      else{err.textContent=d.message||'激活失败，请检查激活码';}
+    }catch(e){err.textContent='网络连接失败，请确认网络畅通后重试';}
+    finally{btn.disabled=false;btn.textContent='立即激活';}
+  }
+  btn.onclick=doActivate;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')doActivate()});
+  if($('licSwitchBtn'))$('licSwitchBtn').onclick=()=>{
+    const cur=loadLic();inp.value=cur?cur.code:'';lock('输入新的激活码即可切换授权');
+  };
+  const cached=loadLic();
+  if(cached&&cached.code&&!expired(cached)){
+    unlock(cached);
+    // Poolside offline-resilient silent background verify: only locks if server explicitly rejects
+    fetch(apiBase+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cached.code,device_id:devId()})})
+      .then(r=>r.json()).then(d=>{
+        if(d&&d.valid)unlock(d);
+        else if(d&&d.valid===false){saveLic(null);inp.value=cached.code;lock(d.message||'当前授权已失效，请重新激活')}
+      }).catch(()=>{});
+  }else{
+    if(cached&&expired(cached)){saveLic(null);lock('您的授权已到期，请输入新的激活码续费')}
+    else lock('');
+  }
+})();
 </script>
 </body>
 </html>

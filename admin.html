@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>泳鲨计时台 PRO · 授权管理后台</title>
+<style>
+:root{
+  --bg:#060e17; --surface:#0c1826; --sunk:#08121d; --fg:#f1f7fb; --muted:#88a1b7;
+  --line:#1a2e42; --line2:#132334; --accent:#22d3ee; --accent-ink:#03151e;
+  --ok:#34d399; --warn:#fbbf24; --danger:#f87171;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;min-height:100dvh;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:34px;height:34px;border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(6,182,212,.25);flex:none}
+.brand b{font-size:18px;display:flex;align-items:center;gap:6px}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.protag{font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:6px;background:linear-gradient(135deg,#06b6d4,#22d3ee);color:#03151e}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);display:grid;gap:14px}
+.card h2{margin:0;font-size:17px}
+.loginbox{max-width:420px;margin:8vh auto 0}
+label.fld{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+input,select{font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:10px 12px;width:100%;font-size:15px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+button{cursor:pointer;font:inherit;font-weight:600;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:10px 15px;transition:transform .08s,border-color .15s,background .15s}
+button:hover{border-color:var(--accent)}
+button:active{transform:scale(.98)}
+button.primary{background:linear-gradient(180deg,#38e0f7,#22d3ee);color:var(--accent-ink);border-color:transparent;box-shadow:0 4px 16px rgba(34,211,238,.25)}
+button.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+button.sm{padding:6px 11px;font-size:13px;border-radius:9px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{padding:6px 11px;font-size:13px;border-radius:999px}
+.presets button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.list{display:grid;gap:10px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.item.revoked{opacity:.62;border-style:dashed}
+.ihead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;font-weight:800;letter-spacing:.06em;color:var(--accent)}
+.badge{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.revoked{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
+.badge.expired{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.acts{display:flex;flex-wrap:wrap;gap:7px}
+.devs{font-size:12px;color:var(--muted);background:var(--sunk);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;display:grid;gap:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.err{color:var(--danger);font-size:13px;margin:0}
+.fresh{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" hidden></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#g)"/><path d="M21 8h6M24 8v3" stroke="#e0f7ff" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="26" r="13.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4"/><path d="M16.5 31c3.8-1.4 6.6-6.8 8.3-13.5 2.4 4.8 5.2 9.4 9.7 13.5-4.3-1.4-8.4-1.8-18 0z" fill="#fff"/><path d="M12 35.5c3 0 3.5 2 6.5 2s3.5-2 6.5-2 3.5 2 6.5 2 3.5-2 6.5-2" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+      <div><b>泳鲨计时台 <span class="protag">PRO</span></b><small>激活码发放与授权管理后台</small></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="./" style="color:var(--muted);text-decoration:none;font-size:13px;font-weight:600">打开计时台 ↗</a>
+      <button type="button" class="sm" id="logoutBtn" hidden>退出</button>
+    </div>
+  </header>
+
+  <section class="card loginbox" id="loginView">
+    <h2>管理员登录</h2>
+    <label class="fld">管理密码
+      <input type="password" id="pw" placeholder="输入管理密码" autocomplete="current-password">
+    </label>
+    <p class="err" id="loginErr" hidden></p>
+    <button type="button" class="primary" id="loginBtn">登录后台</button>
+  </section>
+
+  <main id="mainView" hidden style="display:grid;gap:16px">
+    <div class="stats" id="stats"></div>
+
+    <section class="card">
+      <h2>发放新激活码</h2>
+      <div class="grid2">
+        <label class="fld">客户 / 场馆名称
+          <input type="text" id="fLabel" placeholder="例如：深圳星海游泳馆 / 张教练" maxlength="60">
+        </label>
+        <label class="fld">最多绑定设备数
+          <input type="number" id="fMax" value="2" min="1" max="100" inputmode="numeric">
+        </label>
+      </div>
+      <div>
+        <div style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px">授权时长</div>
+        <div class="presets" id="durPresets">
+          <button type="button" data-type="trial" data-days="7">7 天试用</button>
+          <button type="button" data-type="annual" data-days="365" class="on">1 年标准版</button>
+          <button type="button" data-type="annual" data-days="730">2 年版</button>
+          <button type="button" data-type="lifetime" data-days="0">永久买断</button>
+        </div>
+      </div>
+      <label class="fld">内部备注（可选，客户不可见）
+        <input type="text" id="fNotes" placeholder="例如：微信收款 199 元，教练个人版" maxlength="200">
+      </label>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <button type="button" class="primary" id="createBtn">一键生成激活码</button>
+        <span style="font-size:12px;color:var(--muted)">生成后可一键复制完整微信交付话术直接发给买家</span>
+      </div>
+    </section>
+
+    <section class="card fresh" id="freshBox" hidden>
+      <div class="ihead">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:2px">刚刚生成的专属激活码</div>
+          <div class="code" id="freshCode"></div>
+        </div>
+        <button type="button" class="primary" id="freshCopy">一键复制微信交付话术</button>
+      </div>
+      <div class="meta" id="freshMeta"></div>
+    </section>
+
+    <section style="display:grid;gap:10px">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+        <h2 style="margin:0;font-size:17px">已发放激活码</h2>
+        <input type="text" id="q" placeholder="搜索激活码、客户名、备注…" style="max-width:260px">
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const API_BASE = location.pathname.replace(/\/admin(\/|\.html)?$/, '') + '/api';
+const TKEY = 'swim-admin-token-v1';
+let token = localStorage.getItem(TKEY) || '';
+let publicUrl = '__PUBLIC_URL__';
+let items = [];
+let selPlan = { type: 'annual', days: 365 };
+let lastCreated = null;
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2400);
+}
+
+function fmtDate(iso){
+  if(!iso) return '永久有效';
+  const d = new Date(iso);
+  if(isNaN(d)) return iso;
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function deliveryText(it){
+  const url = publicUrl.startsWith('http') ? publicUrl : (location.origin + location.pathname.replace(/\/admin(\/|\.html)?$/, '/'));
+  const exp = it.expires_at ? ('有效期至 ' + fmtDate(it.expires_at)) : '永久有效';
+  return [
+    '【泳鲨计时台 PRO · 开通激活】',
+    (it.label ? '授权对象：' + it.label : ''),
+    '使用网址：' + url,
+    '专属激活码：' + it.code,
+    '授权规格：' + exp + '（最多可绑定 ' + it.max_devices + ' 台常用设备）',
+    '',
+    '📱 手机/平板安装小技巧：',
+    '1. 苹果手机请用 Safari 浏览器打开上面网址，输入激活码解锁；',
+    '2. 点浏览器底部的「分享」图标 →「添加到主屏幕」，桌面上就会出现带图标的独立 App，池边没网也能秒开计时。'
+  ].filter(Boolean).join('\n');
+}
+
+async function copyText(txt, okMsg){
+  try { await navigator.clipboard.writeText(txt); toast(okMsg); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove(); toast(okMsg);
+  }
+}
+
+async function api(path, opts={}){
+  const headers = Object.assign({'Content-Type':'application/json'}, opts.headers || {});
+  if(token) headers['X-Admin-Token'] = token;
+  const r = await fetch(API_BASE + path, Object.assign({}, opts, { headers }));
+  const data = await r.json().catch(() => ({}));
+  if(r.status === 401){
+    token = ''; localStorage.removeItem(TKEY);
+    showLogin(data.error || '请先登录');
+    throw new Error('unauthorized');
+  }
+  return data;
+}
+
+function showLogin(err){
+  $('loginView').hidden = false; $('mainView').hidden = true; $('logoutBtn').hidden = true;
+  $('loginErr').hidden = !err; $('loginErr').textContent = err || '';
+}
+
+function showMain(){
+  $('loginView').hidden = true; $('mainView').hidden = false; $('logoutBtn').hidden = false;
+}
+
+async function loadList(){
+  const d = await api('/admin/licenses');
+  if(d.public_url) publicUrl = d.public_url;
+  items = d.items || [];
+  renderList();
+}
+
+function renderList(){
+  const activeN = items.filter(x => x.status === 'active').length;
+  const devN = items.reduce((a, x) => a + (x.bound_count || 0), 0);
+  $('stats').innerHTML = [
+    [items.length, '累计发放'],
+    [activeN, '有效授权'],
+    [devN, '已激活设备']
+  ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+
+  const q = ($('q').value || '').trim().toLowerCase();
+  const rows = items.filter(x => !q || (x.code + ' ' + x.label + ' ' + x.notes).toLowerCase().includes(q));
+  const box = $('list'); box.innerHTML = '';
+  if(!rows.length){
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">暂无匹配的激活码</div>';
+    return;
+  }
+  rows.forEach(it => {
+    const el = document.createElement('div');
+    el.className = 'item' + (it.status === 'revoked' ? ' revoked' : '');
+    const stText = it.status === 'active' ? '正常' : it.status === 'revoked' ? '已停用' : '已过期';
+    const devsHtml = it.devices && it.devices.length
+      ? '<div class="devs">' + it.devices.map(d => `<div>📱 ${d.device_name || '未知设备'} · 最近使用 ${fmtDate(d.last_seen)}</div>`).join('') + '</div>'
+      : '';
+    el.innerHTML = `
+      <div class="ihead">
+        <div>
+          <span class="code">${it.code}</span>
+          <strong style="margin-left:10px">${it.label || '未命名客户'}</strong>
+        </div>
+        <span class="badge ${it.status}">${stText}</span>
+      </div>
+      <div class="meta">
+        <span>设备：<b>${it.bound_count} / ${it.max_devices}</b> 台</span>
+        <span>到期：${fmtDate(it.expires_at)}</span>
+        <span>创建：${fmtDate(it.created_at)}</span>
+        ${it.notes ? `<span>备注：${it.notes}</span>` : ''}
+      </div>
+      ${devsHtml}
+      <div class="acts">
+        <button type="button" class="sm primary" data-act="copy">复制微信交付话术</button>
+        <button type="button" class="sm" data-act="copycode">仅复制码</button>
+        <button type="button" class="sm" data-act="unbind">解绑设备（换机用）</button>
+        <button type="button" class="sm" data-act="extend">续费 +1 年</button>
+        <button type="button" class="sm ${it.active ? 'danger' : ''}" data-act="toggle">${it.active ? '停用' : '恢复启用'}</button>
+      </div>
+    `;
+    el.querySelector('[data-act="copy"]').onclick = () => copyText(deliveryText(it), '已复制微信交付话术，直接粘贴发送即可');
+    el.querySelector('[data-act="copycode"]').onclick = () => copyText(it.code, '已复制激活码 ' + it.code);
+    el.querySelector('[data-act="unbind"]').onclick = async () => {
+      await api('/admin/licenses/' + encodeURIComponent(it.code) + '/unbind', { method: 'POST', body: '{}' });
+      toast('已清空该激活码的设备绑定，客户可在新手机重新激活');
+      loadList();
+    };
+    el.querySelector('[data-act="extend"]').onclick = async () => {
+      await api('/admin/licenses/' + encodeURIComponent(it.code) + '/extend', { method: 'POST', body: JSON.stringify({ days: 365 }) });
+      toast('已为 ' + it.code + ' 续期 1 年');
+      loadList();
+    };
+    el.querySelector('[data-act="toggle"]').onclick = async () => {
+      await api('/admin/licenses/' + encodeURIComponent(it.code) + '/toggle', { method: 'POST', body: '{}' });
+      toast(it.active ? '已停用 ' + it.code : '已恢复 ' + it.code);
+      loadList();
+    };
+    box.appendChild(el);
+  });
+}
+
+$('durPresets').querySelectorAll('button').forEach(b => {
+  b.onclick = () => {
+    $('durPresets').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    selPlan = { type: b.dataset.type, days: +b.dataset.days };
+  };
+});
+
+$('createBtn').onclick = async () => {
+  const label = $('fLabel').value.trim();
+  const max_devices = Math.max(1, +$('fMax').value || 2);
+  const notes = $('fNotes').value.trim();
+  const d = await api('/admin/licenses', {
+    method: 'POST',
+    body: JSON.stringify({ label, plan_type: selPlan.type, days: selPlan.days, max_devices, notes })
+  });
+  if(d.ok && d.item){
+    lastCreated = d.item;
+    $('freshBox').hidden = false;
+    $('freshCode').textContent = d.item.code;
+    $('freshMeta').textContent = (d.item.label || '未命名客户') + ' · ' + (d.item.expires_at ? '有效期至 ' + fmtDate(d.item.expires_at) : '永久有效') + ' · 限 ' + d.item.max_devices + ' 台设备';
+    $('fLabel').value = ''; $('fNotes').value = '';
+    toast('已生成激活码 ' + d.item.code);
+    loadList();
+  }
+};
+
+$('freshCopy').onclick = () => { if(lastCreated) copyText(deliveryText(lastCreated), '已复制微信交付话术，直接粘贴发送即可'); };
+$('q').oninput = renderList;
+
+async function doLogin(){
+  const pw = $('pw').value;
+  if(!pw) return;
+  try {
+    const r = await fetch(API_BASE + '/admin/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ password: pw })
+    });
+    const d = await r.json();
+    if(!r.ok || !d.ok){ $('loginErr').hidden = false; $('loginErr').textContent = d.error || '登录失败'; return; }
+    token = d.token; localStorage.setItem(TKEY, token); $('pw').value = '';
+    showMain(); loadList();
+  } catch(e){ $('loginErr').hidden = false; $('loginErr').textContent = '无法连接授权服务'; }
+}
+$('loginBtn').onclick = doLogin;
+$('pw').onkeydown = e => { if(e.key === 'Enter') doLogin(); };
+$('logoutBtn').onclick = () => { token = ''; localStorage.removeItem(TKEY); showLogin(); };
+
+if(token){ showMain(); loadList().catch(() => {}); }
+else showLogin();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+licenses.db
+licenses.db-wal
+licenses.db-shm
+__pycache__/
+*.pyc
+.DS_Store
