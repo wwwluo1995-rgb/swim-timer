@@ -1090,6 +1090,15 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
 .licbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:14px;font-size:13px}
 .licbar b{color:var(--accent)}
 .licbar small{color:var(--muted);margin-left:8px}
+.tpllist{display:grid;gap:12px}
+.tplcard{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px;text-align:left}
+.tplhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.tpltag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.tplmeta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tplcard h3{margin:0;font-size:16px;font-weight:700}
+.tplwhy{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.tplprev{margin:0;padding-left:18px;font-size:12.5px;color:var(--fg);opacity:.88;display:grid;gap:2px}
+.tplfoot{display:flex;justify-content:flex-end;margin-top:4px}
 </style>
 </head>
 <body>
@@ -1167,6 +1176,13 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
       <div class="cfgbody"><label class="grp"><span class="gl">计划名称</span><input type="text" id="saveName" maxlength="40"></label></div>
       <footer><span></span><button type="button" class="primary" id="saveOk">保存</button></footer>
     </dialog>
+    <dialog class="sheet wide" id="tplDlg" aria-labelledby="tplTitle">
+      <header>
+        <div><h2 id="tplTitle">按学员情况选计划</h2><p>针对常见短板与训练阶段的专业课表，一键载入后可直接按个人水平微调时间。</p></div>
+        <button type="button" class="x" id="tplClose" aria-label="关闭">✕</button>
+      </header>
+      <div class="cfgbody"><div class="tpllist" id="tplList"></div></div>
+    </dialog>
 
 <div class="app">
   <nav class="rail" aria-label="主导航">
@@ -1202,8 +1218,9 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
     <span id="planmeta" hidden></span>
 
     <div class="planquick">
-      <button type="button" id="toggleBulk" aria-expanded="false" aria-controls="bulkCard">📋 粘贴文字导入</button>
-      <a href="#lib">📚 从计划库选常用计划</a>
+      <button type="button" id="toggleBulk" aria-expanded="false" aria-controls="bulkCard">📋 粘贴/语音导入</button>
+      <button type="button" id="openTplBtn" class="primary">🎯 按场景选计划</button>
+      <a href="#lib">📚 我的计划库</a>
     </div>
 
     <div class="pgrid bulk-collapsed" id="planGrid">
@@ -1577,9 +1594,10 @@ const SAMPLE_TEXT=`200腿顶8自板戴管
 const TIME="(\\d+\\s*['′’分:：]\\s*\\d{1,2}\\s*(?:秒|s|\"|″|”)?|\\d+(?:\\.\\d+)?\\s*分钟?|半分钟?|\\d+\\s*(?:秒|s|\"|″|”)|\\d+)";
 const TIME_STRICT="(\\d+\\s*['′’分:：]\\s*\\d{1,2}\\s*(?:秒|s|\"|″|”)?|\\d+(?:\\.\\d+)?\\s*分钟?|半分钟?|\\d+\\s*(?:秒|s|\"|″|”))";
 function normLine(raw){
-  // Full-width digits/punctuation -> half-width; common Chinese small numbers before 组/个/趟/次/条/遍/分
+  // Full-width digits/punctuation -> half-width; fix iOS voice-dictation echoes like "25五间歇" -> "25间歇"
   let s=String(raw||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
     .replace(/：/g,':').replace(/（/g,'(').replace(/）/g,')').replace(/／/g,'/').replace(/[＇′’]/g,"'").replace(/[＂″”]/g,'"');
+  s=s.replace(/(\d+)[一二三四五六七八九十](?=[秒分米个趟组间休标])/g,'$1');
   const cn={'一':1,'二':2,'两':2,'俩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
   s=s.replace(/([一二两俩三四五六七八九十])\s*(?=[组个趟次条遍轮分])/g,(_,c)=>String(cn[c]));
   return s.trim();
@@ -1619,7 +1637,13 @@ const grKindOf=w=>w==='组后'?'after':'between';
 const VALID_DIST=d=>d>=15&&d<=3000&&(d%25===0||d===15||d===20||d===30||d===40||d===60||d===80);
 function parsePlan(text){
   const items=[],skipped=[];let block=null,last=null,secTag='';
-  text.split(/\r?\n/).forEach(raw=>{
+  // Split both by newlines AND by sentence punctuation (。 / ； / ;) so voice-dictated paragraphs auto-split cleanly!
+  const rawClauses=[];
+  String(text||'').split(/\r?\n/).forEach(line=>{
+    if(!line.trim()){rawClauses.push('');return}
+    line.split(/[。；;]+/).forEach(part=>{if(part.trim())rawClauses.push(part)});
+  });
+  rawClauses.forEach(raw=>{
     let s=normLine(raw);
     if(!s){block=null;secTag='';return}
     // Strip leading list numbering: "1.", "1、", "(1)", "第1组：", "-", "•"
@@ -1630,9 +1654,20 @@ function parsePlan(text){
     // Inline section prefix: "热身：200自" -> keep tag & parse remainder
     const pref=s.match(/^[【\[]?(热身|准备活动|主项|主体|放松|整理)[】\]]?\s*[:：]\s*(.+)$/);
     if(pref){secTag=pref[1];s=pref[2].trim()}
-    // Block header: "3组8个50" / "3组 8×50" / "3组8趟50"
-    let m=s.match(/^(\d+)\s*组\s*(\d+)\s*(?:[x×X*✕乘]|个|趟|次|条)\s*(\d+)/);
-    if(m){block={reps:+m[2],dist:+m[3],items:[]};return}
+    // Block header ONLY if the line ends right after "3组8个50" (no stroke/target/rest on the same sentence)
+    let inlineSets=1;
+    let m=s.match(/^(\d+)\s*组\s*(?=\d+\s*(?:[x×X*✕乘]|个|趟|次|条)\s*\d+)/);
+    if(m){
+      const afterBlock=s.replace(/^(\d+)\s*组\s*(\d+)\s*(?:[x×X*✕乘]|个|趟|次|条)\s*(\d+)\s*(?:米|m)?\s*/i,'');
+      if(!afterBlock){
+        const bm=s.match(/^(\d+)\s*组\s*(\d+)\s*(?:[x×X*✕乘]|个|趟|次|条)\s*(\d+)/);
+        block={reps:+bm[2],dist:+bm[3],items:[]};return;
+      }else{
+        // Inline multi-set sentence like "三组8个50自由泳，55标，25间歇" -> expand into N sets!
+        inlineSets=Math.max(1,Math.min(10,+m[1]));
+        s=s.slice(m[0].length).trim();
+      }
+    }
     // Repeat all so far: "以上重复 3 遍" / "重复3次" / "×3遍"
     const rp=s.match(/^(?:以上|上面|全部|整个计划|整份计划|整组)?\s*(?:重复|循环|再来|共)\s*(\d+)\s*[遍次轮组]$|^[x×X*]\s*(\d+)\s*[遍次轮]?$/);
     if(rp){const n=Math.max(1,Math.min(10,+(rp[1]||rp[2])));if(!items.length){skipped.push(raw.trim());return}
@@ -1694,7 +1729,8 @@ function parsePlan(text){
       skipped.push(raw.trim());return;
     }
 
-    const main=s.split(/[，,；;。]|要求/)[0];
+    // Detect stroke & kind across full clause (before "要求") so "4个25米自由泳，双臂撸手" recognizes 双臂撸手!
+    const main=s.split(/要求|注意/)[0];
     let tail=rest_, target=0, rest=0, groupRest=0, grKind='between', sendoff=0;
     const cut=re=>{const r=tail.match(re);if(r){tail=tail.slice(0,r.index)+' '+tail.slice(r.index+r[0].length);return toSec(r[1])}return null};
     let v;
@@ -1742,11 +1778,17 @@ function parsePlan(text){
     }
     // A single swim has no "between repeats": a rest written on it is the rest after it
     if(reps===1&&rest>0&&!groupRest){groupRest=rest;rest=0;grKind='after'}
+    // Reset inherited section tag if this clause explicitly starts a new phase like 放松/主项
+    if(/^(?:放松|整理|主项|冲刺|陆上)/.test(s))secTag='';
     let note=cleanNote(tail);
     if(secTag&&!note.includes(secTag)&&!main.includes(secTag))note=note?(secTag+' · '+note):secTag;
-    const it={reps,dist,stroke:stroke(main),kind:kind(main),target,rest,groupRest,grKind,note};
-    if(laneT)it.laneT=laneT;
-    items.push(it);last=it;if(block){block.items.push(it);linkBlock(block)}
+    const baseIt={reps,dist,stroke:stroke(main),kind:kind(main),target,rest,groupRest,grKind,note};
+    if(laneT)baseIt.laneT=laneT;
+    for(let si_=0;si_<inlineSets;si_++){
+      const it=clone(baseIt);
+      if(inlineSets>1&&si_<inlineSets-1&&!it.groupRest)it.groupRest=120;
+      items.push(it);last=it;if(block){block.items.push(it);linkBlock(block)}
+    }
   });
   return {items,skipped};
 }
@@ -3223,6 +3265,117 @@ if($('toggleBulk'))$('toggleBulk').onclick=()=>{
   setBulkOpen(open);
   if(open)try{$('bulk').focus()}catch(e){}
 };
+
+/* ---------- Pro Scenario Workout Template Library ---------- */
+const PRO_TEMPLATES=[
+  {
+    tag:'后程掉速严重',
+    zone:'EN3 乳酸阈',
+    title:'乳酸阈抗掉速专项课',
+    why:'针对 100/200 米后半程明显降速、动作散架。通过紧贴 CSS 的短休多趟建立耐乳酸能力，再用负分段强化后程加速感。',
+    text:`热身：400米自由泳，轻松长划幅
+4×50米自由泳打腿，休15，强调打腿连贯
+10×100米自由泳，1:20标，休15，EN3乳酸阈稳住配速不掉速，组间2分
+6×50米自由泳，42标，休20，后25米加速负分段，组后1分
+放松：200米蛙泳或自由泳，放松排酸`
+  },
+  {
+    tag:'打基础阶段',
+    zone:'EN1 基础有氧',
+    title:'有氧底子与技术打磨课',
+    why:'适合刚进长训队或基础打底期。用打腿 + 单双臂撸手纠正高肘抱水与身体流线型，再接中等距离有氧巩固动作定型。',
+    text:`热身：200米自由泳，轻松找水感
+4×50米自由泳打腿，休15，顶板戴管保持高胯位
+4×50米自由泳单臂撸手，休15，感受侧身转体与高肘
+4×50米自由泳双臂撸手，休15，夹板控划频
+4×200米自由泳，休25，EN1基础有氧稳定划数
+放松：200米自由泳，轻松游`
+  },
+  {
+    tag:'起步慢 / 速度上不去',
+    zone:'VO2 最大摄氧',
+    title:'水下腿与速度爆发课',
+    why:'针对前程启动慢、绝对速度偏弱。先激活 12 米水下蝶泳腿，再用 VO2 最大摄氧大间歇充分拉高划频与冲刺速度。',
+    text:`热身：300米自由泳，轻松游
+4×25米蝶泳打腿，休20，要求水下腿过12米，快腿
+4×50米自由泳，休20，25米冲刺+25米放松，组间2分
+8×50米自由泳，38标，休40，VO2最大摄氧全力冲刺，组间2分
+4×25米自由泳，休30，全速冲刺练最高划频
+放松：300米自由泳，充分放松`
+  },
+  {
+    tag:'200/400专项耐力',
+    zone:'EN2 有氧耐力',
+    title:'中长距离节奏控速课',
+    why:'针对 200/400 米前半程冲太快导致后程崩盘。重点训练均匀分段控表，以及中高速状态下的有氧耐力维持。',
+    text:`热身：400米自由泳，轻松游
+6×50米自由泳打腿，休15，稳定打腿频率
+4×200米自由泳，2:50标，休25，EN2有氧耐力每50米匀速控表，组间2分
+8×50米自由泳，45标，休15，保持划距不缩短
+放松：200米自由泳，放松游`
+  },
+  {
+    tag:'混合泳弱项提升',
+    zone:'IM 混合泳',
+    title:'四姿技术与衔接转换课',
+    why:'针对蝶仰蛙自转身衔接卡顿、某单项明显拖后腿。先分泳姿打磨技术细节，再用 100 米混合泳连贯整合。',
+    text:`热身：200米自由泳，轻松游
+4×50米蝶泳打腿，休15，强调核心发力波浪起伏
+4×50米仰泳单臂撸手，休15，保持头部稳定
+4×50米蛙泳配合，休15，强调蹬夹滑行节奏
+4×100米混合泳，1:30标，休25，注重转身衔接与水下腿
+4×100米自由泳，休15，有氧巩固
+放松：200米自由泳，放松游`
+  },
+  {
+    tag:'大课次日 / 赛前减量',
+    zone:'恢复',
+    title:'积极恢复与水感保持课',
+    why:'高强度大课次日或赛前 2–3 天使用，在低心率下排酸放松，同时用短距离轻快冲刺保持神经兴奋度与水感。',
+    text:`热身：300米自由泳，长划幅轻松游
+4×50米自由泳单臂撸手，休15，专注抱水水感
+4×50米自由泳双臂撸手，休15，拉长划距
+4×25米自由泳，休30，轻快找比赛节奏不憋气
+4×100米自由泳，休20，恢复区低心率轻松游
+放松：200米蛙泳或仰泳，彻底放松`
+  }
+];
+
+function renderTemplates(){
+  const box=$('tplList');if(!box)return;
+  box.innerHTML='';
+  PRO_TEMPLATES.forEach(tpl=>{
+    const parsed=parsePlan(tpl.text).items;
+    const dist=parsed.reduce((a,x)=>a+(x.reps||1)*(x.dist||0),0);
+    const el=document.createElement('div');
+    el.className='tplcard';
+    const prevLines=parsed.slice(0,5).map(x=>`<li>${shortName(x)}${x.target?' · 目标 '+fmtShort(x.target):''}${x.rest?' · 休 '+fmtShort(x.rest):''}</li>`).join('');
+    el.innerHTML=`
+      <div class="tplhead">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tpltag">${tpl.tag}</span><span class="tplmeta">${tpl.zone}</span></div>
+        <span class="tplmeta">${parsed.length} 组 · ${dist} 米</span>
+      </div>
+      <h3>${tpl.title}</h3>
+      <p class="tplwhy">${tpl.why}</p>
+      <ol class="tplprev">${prevLines}${parsed.length>5?'<li style="color:var(--muted)">…… 共 '+parsed.length+' 组</li>':''}</ol>
+      <div class="tplfoot"><button type="button" class="primary sm" data-use>载入到今日计划</button></div>
+    `;
+    el.querySelector('[data-use]').onclick=()=>{
+      const snap=plan.length?snapshot():null;
+      plan=clone(parsed);running=false;releaseWake();curRec=null;build();si=0;acc=0;changed();
+      const d=$('tplDlg');try{d.close()}catch(e){d.removeAttribute('open')}
+      setBulkOpen(false);
+      toast('已载入「'+tpl.title+'」（'+parsed.length+' 组 · '+dist+' 米）',snap?{label:'撤销',fn:()=>undoTo(snap,'已恢复原来的计划')}:undefined);
+    };
+    box.appendChild(el);
+  });
+}
+if($('openTplBtn'))$('openTplBtn').onclick=()=>{
+  renderTemplates();
+  const d=$('tplDlg');if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+};
+if($('tplClose'))$('tplClose').onclick=()=>{const d=$('tplDlg');try{d.close()}catch(e){d.removeAttribute('open')}};
+if($('tplDlg'))$('tplDlg').addEventListener('click',e=>{if(e.target===$('tplDlg')){try{$('tplDlg').close()}catch(err){$('tplDlg').removeAttribute('open')}}});
 
 function syncModebar(mode){
   document.querySelectorAll('.modebar a').forEach(a=>{
