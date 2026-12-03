@@ -977,131 +977,176 @@ dialog.sheet{border-radius:16px}
 .th-css{gap:2px 14px;font-size:12.5px}
 .th-css b{font-size:18px}
 
-/* ===== Commercial Product Design System (SwimShark PRO) ===== */
+/* ===== Apple iOS 18 / watchOS Design System (SwimShark PRO v2.2) ===== */
 :root{
-  --bg:#f2f6fa; --surface:#ffffff; --sunk:#e9f0f6; --fg:#0f172a; --muted:#5b6b7f; --line:#d6e1ec; --line2:#e6eef5;
-  --accent:#0284c7; --accent-ink:#ffffff; --accent-soft:#e0f2fe;
-  --rail:#0b1623; --rail2:#07101a; --railfg:#94a8bd; --railstrong:#f8fafc; --railline:rgba(255,255,255,.08); --railhover:rgba(255,255,255,.07); --railcur:rgba(56,189,248,.16); --railcurfg:#ffffff; --railmark:#38bdf8;
-  --danger:#dc2626; --ok:#059669; --lane:#ef4444; --pad:#f59e0b;
-  --board:#ffffff; --board2:#f8fbfe; --boardline:#d6e1ec; --boardfg:#0f172a; --boardmuted:#5b6b7f;
-  --boardtint:#f1f6fb; --boardtint2:#e4edf6;
-  --p-swim:#0284c7; --p-rest:#d97706; --p-group:#059669; --p-ready:#0f172a; --p-free:#0284c7; --p-done:#059669;
-  --card-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.045);
+  --f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  --f-num:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display","PingFang SC",system-ui,sans-serif;
+  --bg:#F2F2F7; --surface:#FFFFFF; --sunk:rgba(118,118,128,.12); --fg:#000000; --muted:#6E6E73; --line:rgba(60,60,67,.16); --line2:rgba(60,60,67,.09);
+  --accent:#007AFF; --accent-ink:#FFFFFF; --accent-soft:rgba(0,122,255,.12);
+  --rail:#F6F6F9; --rail2:#F2F2F7; --railfg:#6E6E73; --railstrong:#000000; --railline:rgba(60,60,67,.12); --railhover:rgba(118,118,128,.1); --railcur:rgba(0,122,255,.12); --railcurfg:#007AFF; --railmark:#007AFF;
+  --danger:#FF3B30; --ok:#34C759; --lane:#FF3B30; --pad:#FF9500;
+  --got-bg:#1C1C1E; --got-fg:#FFFFFF; --got-num:#FFD60A;
+  --board:#FFFFFF; --board2:#FFFFFF; --boardline:rgba(60,60,67,.1); --boardfg:#000000; --boardmuted:#6E6E73;
+  --boardtint:#F2F2F7; --boardtint2:#E5E5EA; --ph-ink:#FFFFFF;
+  --p-swim:#007AFF; --p-rest:#FF9500; --p-group:#34C759; --p-ready:#007AFF; --p-free:#007AFF; --p-done:#34C759;
+  --card-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.03);
 }
 :root[data-theme="dark"]{
-  --bg:#060e17; --surface:#0c1826; --sunk:#08121d; --fg:#f1f7fb; --muted:#88a1b7; --line:#1a2e42; --line2:#132334;
-  --accent:#22d3ee; --accent-ink:#03151e; --accent-soft:#0c2d3c;
-  --rail:#040a12; --rail2:#060e17; --railfg:#7e98b0; --railstrong:#f8fafc; --railline:rgba(148,197,224,.1); --railhover:rgba(148,197,224,.07); --railcur:rgba(34,211,238,.14); --railcurfg:#ffffff; --railmark:#22d3ee;
-  --danger:#f87171; --ok:#34d399; --lane:#f87171; --pad:#fbbf24;
-  --got-bg:#fbbf24; --got-fg:#040c14; --got-num:#040c14;
-  --board:#08131f; --board2:#0c1d2e; --boardline:#1a3146; --boardfg:#f1f7fb; --boardmuted:#86a0b6;
-  --boardtint:#0f2032; --boardtint2:#162c42;
-  --p-swim:#22d3ee; --p-rest:#fbbf24; --p-group:#34d399; --p-ready:#e2eef6; --p-free:#67e8f9; --p-done:#34d399;
-  --card-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 32px rgba(0,0,0,.35);
+  --bg:#000000; --surface:#1C1C1E; --sunk:#2C2C2E; --fg:#FFFFFF; --muted:#98989F; --line:rgba(84,84,88,.48); --line2:rgba(84,84,88,.3);
+  --accent:#0A84FF; --accent-ink:#FFFFFF; --accent-soft:rgba(10,132,255,.18);
+  --rail:#121214; --rail2:#0A0A0C; --railfg:#8E8E93; --railstrong:#FFFFFF; --railline:rgba(84,84,88,.38); --railhover:rgba(255,255,255,.07); --railcur:rgba(10,132,255,.2); --railcurfg:#0A84FF; --railmark:#0A84FF;
+  --danger:#FF453A; --ok:#30D158; --lane:#FF453A; --pad:#FF9F0A;
+  --got-bg:#FF9F0A; --got-fg:#000000; --got-num:#000000;
+  --board:#1C1C1E; --board2:#1C1C1E; --boardline:rgba(84,84,88,.42); --boardfg:#FFFFFF; --boardmuted:#98989F;
+  --boardtint:#2C2C2E; --boardtint2:#3A3A3C; --ph-ink:#FFFFFF;
+  --p-swim:#0A84FF; --p-rest:#FF9F0A; --p-group:#30D158; --p-ready:#0A84FF; --p-free:#64D2FF; --p-done:#30D158;
+  --card-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px rgba(0,0,0,.45);
 }
 
-/* Remove legacy watermark completely */
+/* Remove legacy watermark & italic condensed look -> authentic crisp upright SF Pro */
 .watermark{display:none!important}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.01em}
+.clock,.avgclock,.lapclock,.hr .hrclock,.ivclock,.rep,.stat b,.csstbl .pace,.csstbl .big,.oprow .opclk{font-style:normal!important;font-family:var(--f-num)}
+.clock{font-weight:700;letter-spacing:-.04em;text-shadow:none!important}
+.avgclock,.lapclock,.ivclock{font-weight:700;letter-spacing:-.035em}
 
-/* Crisp PRO brand tag & header bar */
-.protag{display:inline-flex;align-items:center;font-family:var(--f-body);font-size:10px;font-weight:800;letter-spacing:.08em;line-height:1;padding:3px 6px;border-radius:6px;background:linear-gradient(135deg,#0284c7,#06b6d4);color:#fff;vertical-align:middle;margin-left:2px}
-:root[data-theme="dark"] .protag{background:linear-gradient(135deg,#06b6d4,#22d3ee);color:#03151e}
-.brand .mark{border-radius:11px;box-shadow:0 4px 12px rgba(6,182,212,.25)}
-.brand b{display:flex;align-items:center;gap:5px;font-size:18px;letter-spacing:.01em}
-.brand small{font-size:11.5px;opacity:.68;margin-top:2px}
+/* Apple Squircle Brand & PRO Pill */
+.protag{display:inline-flex;align-items:center;font-family:var(--f-body);font-size:10px;font-weight:700;letter-spacing:.04em;line-height:1;padding:3px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);vertical-align:middle;margin-left:3px}
+.brand .mark{border-radius:10px;box-shadow:0 2px 8px rgba(0,122,255,.22)}
+.brand b{display:flex;align-items:center;gap:4px;font-family:var(--f-body);font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--railstrong)}
+.brand small{font-size:11.5px;color:var(--railfg);opacity:1;margin-top:1px}
 
+/* iPadOS / macOS Sidebar Navigation */
+.rail{background:var(--rail);border-right:0.5px solid var(--railline)}
+.nav a{border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;color:var(--railfg);transition:background .15s,color .15s}
+.nav a:hover{background:var(--railhover);color:var(--railstrong)}
+.nav a[aria-current="page"]{background:var(--railcur);color:var(--railcurfg)}
+.nav a[aria-current="page"]::before{display:none}
+.navsub a[aria-current="page"]{background:var(--railcur);color:var(--railcurfg)}
+.railbtn{border-color:var(--railline);color:var(--railfg);border-radius:10px}
+
+/* iOS Frosted Navigation Bar & Tab Bar */
 @media (max-width:759px){
-  .mbrand{position:sticky;top:0;z-index:25;padding:7px max(16px,env(safe-area-inset-right,0px)) 7px max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line2);gap:9px}
-  .mbrand .mark{width:28px;height:28px;border-radius:9px;box-shadow:0 3px 10px rgba(6,182,212,.22)}
-  .mbrand b{font-family:var(--f-body);font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .mbrand{position:sticky;top:0;z-index:25;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:0.5px solid var(--line);gap:8px}
+  .mbrand .mark{width:28px;height:28px;border-radius:8px;box-shadow:0 2px 6px rgba(0,122,255,.22)}
+  .mbrand b{font-family:var(--f-body);font-size:17px;font-weight:700;letter-spacing:-.02em}
   .mbrand .themesw.mini{margin-left:auto}
-  .view{padding-top:8px}
-  .modebar{margin-bottom:8px;padding:3px}
-  .modebar a{padding:7px 4px;font-size:13px}
-  .runtop{margin-bottom:8px;gap:6px}
-  .board .inner{padding:11px 14px 12px;gap:8px}
-  .controls button{padding:11px 8px}
-  /* Frosted bottom navigation bar */
-  .rail{background:color-mix(in srgb,var(--rail) 90%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--railline);box-shadow:0 -8px 28px rgba(0,0,0,.22);padding-top:6px}
-  .nav a{border-radius:10px;padding:6px 4px;gap:2px;font-size:11.5px;transition:background .15s,color .15s}
-  .nav a[aria-current="page"]{background:var(--railcur);color:var(--railcurfg)}
-  .nav a[aria-current="page"] svg{color:var(--railmark)}
+  .view{padding-top:10px}
+  .modebar{margin-bottom:10px}
+  .runtop{margin-bottom:10px;gap:8px}
+  .board .inner{padding:14px 16px 16px;gap:10px}
+  .controls button{padding:13px 10px}
+  /* Native iOS Tab Bar: translucent glass, blue active icon + label, no heavy box */
+  .rail{background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:0.5px solid var(--line);box-shadow:none;padding-top:6px}
+  :root[data-theme="dark"] .rail{background:rgba(22,22,24,.84)}
+  .nav a{border-radius:10px;padding:4px 2px;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);background:transparent!important}
+  .nav a svg{width:22px;height:22px;stroke-width:1.9}
+  .nav a[aria-current="page"]{color:var(--accent);background:transparent!important}
+  .nav a[aria-current="page"] svg{color:var(--accent);stroke-width:2.2}
   .nav a[aria-current="page"]::before{display:none}
 }
 
-/* Elevated surfaces & refined card hierarchy */
-.card,.scard,.item,.libitem,.rosterbar,.tbcard{box-shadow:var(--card-shadow);border-radius:16px}
-.stat{border-radius:12px;box-shadow:var(--card-shadow)}
-button{transition:background .15s,border-color .15s,transform .08s,box-shadow .15s}
-button:active{transform:scale(.98)}
-.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff),var(--accent));box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 28%,transparent)}
-:root[data-theme="dark"] .primary{background:linear-gradient(180deg,#38e0f7,#22d3ee);box-shadow:0 4px 16px rgba(34,211,238,.25)}
+/* Native iOS Segmented Controls (.modebar, .seg, .themesw) */
+.modebar,.seg{background:rgba(118,118,128,.13);border:0;border-radius:11px;padding:3px;gap:2px;box-shadow:none}
+:root[data-theme="dark"] .modebar,:root[data-theme="dark"] .seg{background:rgba(118,118,128,.24)}
+.modebar a,.seg span{border-radius:8.5px;padding:7px 8px;font-size:13.5px;font-weight:600;color:var(--fg);opacity:.72;transition:all .18s ease}
+.modebar a:hover,.seg label:hover span{opacity:1}
+.modebar a[aria-current="page"],.seg input:checked+span{opacity:1;background:#FFFFFF;color:#000000;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06)}
+:root[data-theme="dark"] .modebar a[aria-current="page"],:root[data-theme="dark"] .seg input:checked+span{opacity:1;background:#636366;color:#FFFFFF;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.themesw{background:rgba(118,118,128,.14);border:0;border-radius:10px;padding:2.5px}
+:root[data-theme="dark"] .themesw{background:rgba(118,118,128,.26)}
+.themesw button{border-radius:7.5px;color:var(--muted);padding:5px 8px}
+.themesw button[aria-pressed="true"]{background:#FFFFFF;color:#000000;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+:root[data-theme="dark"] .themesw button[aria-pressed="true"]{background:#636366;color:#FFFFFF}
 
-/* Clean single-chevron select (never doubles) */
-select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237e98b0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-position:right 10px center;background-size:12px 12px;background-repeat:no-repeat}
+/* iOS Elevated Cards & Inset Grouped Surfaces */
+.card,.scard,.item,.libitem,.rosterbar,.tbcard{background:var(--surface);border:0.5px solid var(--line2);box-shadow:var(--card-shadow);border-radius:16px}
+.stat{background:var(--surface);border:0.5px solid var(--line2);border-radius:14px;box-shadow:var(--card-shadow);padding:8px 14px}
+button{border-radius:12px;border:0.5px solid var(--line);background:var(--surface);font-weight:600;transition:transform .1s ease,opacity .15s,background .15s}
+button:hover{border-color:var(--line);opacity:.92}
+button:active{transform:scale(.97);opacity:.85}
+.primary{background:var(--accent);color:#FFFFFF;border:0;box-shadow:none}
+.primary:hover{opacity:.9}
+:root[data-theme="dark"] .primary{background:var(--accent);color:#FFFFFF;box-shadow:none}
 
-/* Mode switcher pill bar */
-.modebar{border-radius:14px;padding:4px;background:var(--sunk);border:1px solid var(--line);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
-.modebar a{border-radius:10px;padding:9px 8px;font-size:14px;letter-spacing:.01em}
-.modebar a[aria-current="page"]{box-shadow:0 2px 8px rgba(0,0,0,.12)}
-:root[data-theme="dark"] .modebar a[aria-current="page"]{background:linear-gradient(180deg,#38e0f7,#22d3ee);color:#03151e;box-shadow:0 2px 12px rgba(34,211,238,.28)}
+/* Clean iOS Inputs & Single-Chevron Selects */
+select,input[type=number],input[type=text],textarea{background:var(--sunk);border:0.5px solid transparent;border-radius:10px;transition:border-color .15s,background .15s}
+select:focus,input[type=number]:focus,input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-position:right 10px center;background-size:12px 12px;background-repeat:no-repeat}
 
-/* Run top toolbar & progress */
+/* Authentic iOS Green Toggle Switches */
+.tg .sw{width:51px;height:31px;background:rgba(120,120,128,.24)}
+.tg .sw::after{width:27px;height:27px;top:2px;left:2px;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.12)}
+.tg input:checked+.sw{background:var(--ok)}
+.tg input:checked+.sw::after{transform:translateX(20px)}
+
+/* Run Top Toolbar & Progress */
 .runtop{gap:10px 14px;margin-bottom:14px}
-.rt-prog{font-weight:600;color:var(--muted)}
-.rt-prog .tbar{height:7px;border-radius:999px;background:var(--line)}
-.rt-prog .tbar span{border-radius:999px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#38bdf8))}
-.tbtn{border-radius:11px;background:var(--surface);border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.tbtn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--fg)}
+.rt-prog{font-weight:600;font-size:13.5px;color:var(--muted)}
+.rt-prog .tbar{height:5px;border-radius:999px;background:var(--sunk)}
+.rt-prog .tbar span{border-radius:999px;background:var(--accent)}
+.tbtn{border-radius:12px;background:var(--surface);border:0.5px solid var(--line2);box-shadow:var(--card-shadow);color:var(--fg);font-weight:600}
+.tbtn svg{color:var(--accent)}
+.tbtn.hl{background:var(--accent-soft);color:var(--accent);border-color:transparent;box-shadow:none}
+.tbtn.hl:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
 
-/* Hero Scoreboard (Olympic timing console feel) */
-.board,.arrive,.avgside,.lapboard{border-radius:20px;box-shadow:var(--card-shadow);border:1px solid var(--boardline)}
-.board{background:radial-gradient(90% 55% at 50% 0%,color-mix(in srgb,var(--ph) 10%,var(--board2)),var(--board) 72%)}
-.lanes{height:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--ph) 55%,transparent),var(--ph) 35%,color-mix(in srgb,var(--ph) 80%,#fff) 50%,var(--ph) 65%,color-mix(in srgb,var(--ph) 55%,transparent))}
-.board .inner{padding:clamp(16px,2.5vh,26px) clamp(16px,3vw,30px);gap:clamp(10px,1.8vh,16px)}
-.chip{border-radius:999px;padding:4px 14px 4px 11px;font-size:clamp(14px,1.8vw,17px);font-family:var(--f-body);font-weight:700;letter-spacing:.04em;border:1px solid color-mix(in srgb,var(--ph) 32%,transparent)}
-.title{font-size:clamp(21px,2.6vw,30px);letter-spacing:-.01em}
-.clock{text-shadow:0 0 38px color-mix(in srgb,var(--ph) 24%,transparent)}
-.bar{height:6px;border-radius:999px;background:var(--boardtint2)}.bar span{border-radius:999px}
-.next{border-radius:14px;padding:11px 14px;border:1px solid var(--boardline);background:color-mix(in srgb,var(--boardtint) 82%,transparent)}
+/* Apple Clock / Fitness+ Hero Scoreboard */
+.board,.arrive,.avgside,.lapboard{background:var(--board);border-radius:24px;box-shadow:var(--card-shadow);border:0.5px solid var(--boardline)}
+.lanes{height:3px;background:var(--ph);opacity:.85}
+.board .inner{padding:clamp(18px,2.6vh,28px) clamp(18px,3vw,32px);gap:clamp(12px,1.8vh,18px)}
+.chip{border-radius:999px;padding:5px 14px 5px 11px;font-size:13.5px;font-family:var(--f-body);font-weight:600;letter-spacing:0;background:color-mix(in srgb,var(--ph) 14%,transparent);color:var(--ph);border:0}
+.title{font-family:var(--f-body);font-size:clamp(21px,2.5vw,28px);font-weight:700;letter-spacing:-.025em}
+.note{font-size:14.5px;color:var(--boardmuted)}
+.bar{height:5px;border-radius:999px;background:var(--boardtint)}.bar span{border-radius:999px}
+.next{border-radius:14px;padding:12px 15px;border:0;background:var(--boardtint)}
+.next .lbl{font-weight:600;letter-spacing:.04em}
 .controls{gap:10px}
-.controls button{border-radius:14px;font-weight:700;padding:clamp(13px,2vh,17px) 10px}
-.btn-main,.avgmain{border-radius:14px;letter-spacing:.1em;background:linear-gradient(180deg,color-mix(in srgb,var(--ph) 88%,#fff),var(--ph))!important;box-shadow:0 6px 22px color-mix(in srgb,var(--ph) 30%,transparent)!important}
-.btn-main:active,.avgmain:active{transform:scale(.985)}
+.controls button{border-radius:999px;font-weight:600;padding:14px 12px;background:var(--boardtint);border:0;color:var(--boardfg)}
+.controls button:hover{background:var(--boardtint2)}
+.btn-main,.avgmain{border-radius:999px!important;letter-spacing:.02em;font-weight:700!important;background:var(--ph)!important;color:#FFFFFF!important;box-shadow:0 4px 16px color-mix(in srgb,var(--ph) 32%,transparent)!important}
+.btn-main:active,.avgmain:active{transform:scale(.97)}
 
-/* Refined plan cards & library */
-.phead h1,.thead h1{font-size:26px;letter-spacing:-.02em}
-.planquick button,.planquick a{border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.actionbar{border-radius:16px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.16)}
-.item{border-radius:14px}.item::before{width:4px}
-dialog.sheet{border-radius:20px;border:1px solid var(--line)}
+/* Plan View, Library & iOS Modal Sheets */
+.phead h1,.thead h1{font-family:var(--f-body);font-size:28px;font-weight:700;letter-spacing:-.03em}
+.planquick button,.planquick a{border-radius:999px;padding:9px 16px;border:0.5px solid var(--line2);box-shadow:var(--card-shadow);font-size:14px}
+.planquick button.primary{border:0;box-shadow:none}
+.actionbar{border-radius:20px;padding:10px 14px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:0.5px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.go-run{border-radius:999px;padding:11px 22px;font-weight:700}
+.item{border-radius:16px}.item::before{width:3.5px}
+.ino{border-radius:999px;font-family:var(--f-num);font-weight:700}
+dialog.sheet{border-radius:22px;border:0.5px solid var(--line);background:var(--surface);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (max-width:759px){dialog.sheet{border-radius:22px 22px 0 0}}
+.sheet .x{background:var(--sunk);border:0;color:var(--muted);width:32px;height:32px;font-size:15px}
 
-/* PRO License Activation Gate */
-.licgate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(85% 60% at 50% 0%,color-mix(in srgb,var(--accent) 14%,var(--bg)),var(--bg) 75%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow-y:auto}
-.liccard{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 24px;box-shadow:0 24px 64px rgba(0,0,0,.4);display:grid;gap:16px;text-align:center}
-.liclogo{width:54px;height:54px;border-radius:15px;margin:0 auto;overflow:hidden;box-shadow:0 8px 24px rgba(6,182,212,.3)}
-.liccard h2{margin:0;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px}
-.liccard p.licsub{margin:-8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
-.licinp{width:100%;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:800;letter-spacing:.1em;padding:13px 14px;border-radius:13px;background:var(--sunk);border:1.5px solid var(--line);color:var(--fg);text-transform:uppercase}
-.licinp:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+/* PRO License Activation Gate (iOS Onboarding Sheet) */
+.licgate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:var(--bg);overflow-y:auto}
+.liccard{width:min(400px,100%);background:var(--surface);border:0.5px solid var(--line2);border-radius:26px;padding:30px 24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.18);display:grid;gap:16px;text-align:center}
+:root[data-theme="dark"] .liccard{box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.liclogo{width:60px;height:60px;border-radius:16px;margin:0 auto;overflow:hidden;box-shadow:0 8px 24px rgba(0,122,255,.28)}
+.liccard h2{margin:0;font-size:23px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:6px}
+.liccard p.licsub{margin:-8px 0 0;color:var(--muted);font-size:14px;line-height:1.55}
+.licinp{width:100%;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:.1em;padding:14px;border-radius:14px;background:var(--sunk);border:1px solid transparent;color:var(--fg);text-transform:uppercase}
+.licinp:focus{outline:none;border-color:var(--accent);background:var(--surface)}
 .licerr{margin:-6px 0 0;color:var(--danger);font-size:13px;font-weight:600;min-height:1.3em}
-.licgo{width:100%;padding:14px;font-size:17px;font-weight:800;border-radius:13px}
-.lictip{margin:0;font-size:12px;color:var(--muted);line-height:1.6;padding-top:10px;border-top:1px solid var(--line2)}
-.licbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:14px;font-size:13px}
+.licgo{width:100%;padding:14px;font-size:17px;font-weight:700;border-radius:999px}
+.lictip{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6;padding-top:12px;border-top:0.5px solid var(--line2)}
+.licbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;background:var(--surface);border:0.5px solid var(--line2);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:13px;box-shadow:var(--card-shadow)}
 .licbar b{color:var(--accent)}
 .licbar small{color:var(--muted);margin-left:8px}
 .tpllist{display:grid;gap:12px}
-.tplcard{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px;text-align:left}
+.tplcard{background:var(--sunk);border:0;border-radius:16px;padding:15px 16px;display:grid;gap:8px;text-align:left}
 .tplhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
-.tpltag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.tpltag{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .tplmeta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.tplcard h3{margin:0;font-size:16px;font-weight:700}
+.tplcard h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
 .tplwhy{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
-.tplprev{margin:0;padding-left:18px;font-size:12.5px;color:var(--fg);opacity:.88;display:grid;gap:2px}
+.tplprev{margin:0;padding-left:18px;font-size:12.5px;color:var(--fg);opacity:.85;display:grid;gap:2px}
 .tplfoot{display:flex;justify-content:flex-end;margin-top:4px}
-.relver{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);margin-bottom:6px}
+.tplfoot button{border-radius:999px;padding:8px 16px}
+.relver{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:6px}
 .rellist{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-.rellist li{background:var(--sunk);border:1px solid var(--line2);border-radius:12px;padding:10px 13px;display:grid;gap:2px}
+.rellist li{background:var(--sunk);border:0;border-radius:14px;padding:12px 14px;display:grid;gap:3px}
 .rellist li b{font-size:14.5px;color:var(--fg)}
 .rellist li small{font-size:13px;color:var(--muted);line-height:1.5}
 </style>
@@ -3455,7 +3500,7 @@ let theme=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'l
 function applyTheme(announce){
   document.documentElement.setAttribute('data-theme',theme);
   document.querySelectorAll('.themesw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===theme));
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=theme==='dark'?'#030c11':'#10243a';
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=theme==='dark'?'#000000':'#F2F2F7';
   if(announce)toast(theme==='dark'?'已切换到夜间模式':'已切换到日间模式');
 }
 document.querySelectorAll('.themesw button').forEach(b=>b.onclick=()=>{
@@ -4517,14 +4562,13 @@ setInterval(tick,100);
 /* ---------- What's New Release Notes Push (bump RELEASE.ver on every update) ---------- */
 (function(){
   const RELEASE={
-    ver:'2.1.0',
-    date:'2026-12-03 更新',
-    title:'泳鲨计时台 PRO 新版本已上线',
+    ver:'2.2.0',
+    date:'2026-12-03 重磅更新',
+    title:'全新 iOS 苹果原生风格界面上线',
     items:[
-      ['⏱ 分组测速支持自动间歇发令','新增「每趟间歇」和「组间休息」自动倒计时，全员到边自动倒数并响哨开下一趟/下一组，解放双手。'],
-      ['🎯 计划本新增「按场景选计划」模板库','内置后程掉速（EN3）、打基础（EN1）、速度爆发（VO2）、200/400专项、混合泳、赛前恢复 6 套专业课表，一键载入。'],
-      ['🗣 计划识别大幅增强（支持手机语音输入）','一整段带句号的语音文字、单句「三组8个50…」、包干/@出发、泳姿在前、休/歇简写都能自动拆组识别。'],
-      ['📊 修正个人配速表 5 档专业强度区','升级为标准 EN1 基础有氧 / EN2 有氧耐力 / EN3 乳酸阈 / VO2 最大摄氧 / 恢复，贴合专业游泳训练体系。']
+      ['🍎 全新 iOS 原生设计语言','重构日/夜双主题（浅灰白分组卡片 / 纯黑 OLED 暗色）、原生毛玻璃顶栏与底部导航栏、苹果蓝主视觉与绿色拨动开关。'],
+      ['⏱ 更清晰的直立大屏计时表','全面采用 SF Pro / 苹方直立等宽大字号、胶囊式主控按钮与经典 iOS 分段切换条，池边强光与弱光都一目了然。'],
+      ['🎯 计划本场景模板 + 语音识别 + 自动间歇','保留并优化 6 套按学员情况选课模板、语音整段计划识别、分组测速自动间歇倒计时与 5 档专业 CSS 配速区。']
     ]
   };
   const SKEY_REL='swim-seen-ver-v1';
