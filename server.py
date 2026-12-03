@@ -214,7 +214,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         parsed = urlparse(self.path)
         path = strip_prefix(parsed.path)
-        if path in ("/", "/index.html", "/admin", "/admin/", "/admin.html", "/api/health"):
+        if path in ("/", "/index.html", "/v3", "/v3/", "/v3.html", "/admin", "/admin/", "/admin.html", "/api/health"):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Cache-Control", "no-cache")
@@ -227,10 +227,25 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = strip_prefix(parsed.path)
 
-        if path in ("/", "/index.html"):
-            idx = BASE_DIR / "index.html"
+        if path == "/voice-pack.js":
+            vp = BASE_DIR / "voice-pack.js"
+            if not vp.exists():
+                self.send_json(404, {"error": "voice-pack.js not found"})
+                return
+            body = vp.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if path in ("/", "/index.html", "/v3", "/v3/", "/v3.html"):
+            fname = "v3.html" if path.startswith("/v3") else "index.html"
+            idx = BASE_DIR / fname
             if not idx.exists():
-                self.send_json(404, {"error": "index.html not found"})
+                self.send_json(404, {"error": fname + " not found"})
                 return
             html = idx.read_text(encoding="utf-8")
             marker = '<meta name="swim-license" content="on">'

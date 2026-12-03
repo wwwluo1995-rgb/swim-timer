@@ -5,7 +5,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TMP_TAR="/tmp/swim-timer-pro-deploy.tar.gz"
 
-COPYFILE_DISABLE=1 tar -czf "$TMP_TAR" -C "$DIR" index.html server.py admin.html deploy
+COPYFILE_DISABLE=1 tar -czf "$TMP_TAR" -C "$DIR" index.html v3.html voice-pack.js server.py admin.html deploy
 scp -o BatchMode=yes "$TMP_TAR" ruyusports:/home/admin/swim-timer-pro.tar.gz
 rm -f "$TMP_TAR"
 

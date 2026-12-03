@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="泳鲨计时台">
+<title>泳鲨计时台 PRO</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230A84FF'/%3E%3Cstop offset='1' stop-color='%23007AFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='13' fill='url(%23g)'/%3E%3Cpath d='M21 8h6M24 8v3' stroke='%23fff' stroke-opacity='.85' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='26' r='13.5' fill='none' stroke='%23fff' stroke-opacity='.32' stroke-width='2.4'/%3E%3Cpath d='M16.5 31c3.8-1.4 6.6-6.8 8.3-13.5 2.4 4.8 5.2 9.4 9.7 13.5-4.3-1.4-8.4-1.8-18 0z' fill='%23fff'/%3E%3C/svg%3E">
+<script>(function(){var t=null;try{t=localStorage.getItem('swim-theme')}catch(e){}
+if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}
+document.documentElement.setAttribute('data-theme',t)})();</script>
+<style>
+:root{
+  --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  --fn:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display","PingFang SC",system-ui,sans-serif;
+  --bg:#F2F2F7; --card:#FFFFFF; --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.2);
+  --fg:#000000; --fg2:#6E6E73; --fg3:#8E8E93; --sep:rgba(60,60,67,.12);
+  --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --teal:#30B0C7;
+  --blue-soft:rgba(0,122,255,.12); --green-soft:rgba(52,199,89,.14); --orange-soft:rgba(255,149,0,.14); --red-soft:rgba(255,59,48,.13);
+  --glass:rgba(255,255,255,.82); --seg-thumb:#FFFFFF; --seg-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.03);
+  --tabh:62px;
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --fill2:#3A3A3C;
+  --fg:#FFFFFF; --fg2:#98989F; --fg3:#636366; --sep:rgba(84,84,88,.42);
+  --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --teal:#64D2FF;
+  --blue-soft:rgba(10,132,255,.2); --green-soft:rgba(48,209,88,.18); --orange-soft:rgba(255,159,10,.2); --red-soft:rgba(255,69,58,.18);
+  --glass:rgba(22,22,24,.84); --seg-thumb:#636366; --seg-shadow:0 3px 8px rgba(0,0,0,.38);
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;transition:transform .1s ease,opacity .15s,background .15s}
+button:active{transform:scale(.965)}
+button:disabled{opacity:.35;cursor:default;transform:none}
+
+/* Top Frosted Navigation Bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);
+  border-bottom:0.5px solid var(--sep)}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:30px;height:30px;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,122,255,.25);flex:none}
+.brand b{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.pro{font-size:10px;font-weight:700;padding:2.5px 6px;border-radius:6px;background:var(--blue-soft);color:var(--blue);letter-spacing:.03em}
+.theme-seg{display:flex;background:var(--fill);padding:2.5px;border-radius:10px;gap:2px}
+.theme-seg button{width:32px;height:28px;border-radius:7.5px;display:grid;place-items:center;color:var(--fg2)}
+.theme-seg button.on{background:var(--seg-thumb);color:var(--fg);box-shadow:var(--seg-shadow)}
+
+/* Main Container */
+.shell{max-width:860px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(var(--tabh) + 28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.page{display:grid;gap:14px}
+.page:not([hidden]){animation:iosIn .24s cubic-bezier(.22,1,.36,1)}
+@keyframes iosIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Large iOS Title */
+.ltitle{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 2px 0}
+.ltitle h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.03em}
+.ltitle .sub{font-size:13.5px;color:var(--fg2);font-variant-numeric:tabular-nums}
+
+/* iOS Segmented Control */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--fill);padding:3px;border-radius:11px;gap:2px}
+.seg button{padding:8px 6px;border-radius:8.5px;font-size:13.5px;font-weight:600;color:var(--fg);opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{opacity:1;background:var(--seg-thumb);color:var(--fg);box-shadow:var(--seg-shadow)}
+.seg button:active{transform:none}
+
+/* iOS Inset Grouped Cards */
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);display:grid;gap:12px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.card-title small{font-size:12.5px;font-weight:500;color:var(--fg2)}
+.ilist{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.irow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:0.5px solid var(--sep);width:100%;text-align:left}
+.irow:last-child{border-bottom:0}
+.irow.tap:active{background:var(--fill);transform:none}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:999px;font-size:15px;font-weight:600;background:var(--fill);color:var(--fg);white-space:nowrap}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.soft{background:var(--blue-soft);color:var(--blue)}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.sm{padding:7px 13px;font-size:13px}
+.btn.block{width:100%}
+
+/* Hero Apple Watch Workout Scoreboard */
+.hero{--ph:var(--blue);background:var(--card);border-radius:26px;padding:18px 18px 20px;box-shadow:var(--shadow);display:grid;gap:14px;position:relative;overflow:hidden}
+.hero.ph-rest{--ph:var(--orange)} .hero.ph-group{--ph:var(--green)} .hero.ph-done{--ph:var(--green)}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--ph) 14%,transparent);color:var(--ph)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.hero.running .pill i{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.rep-badge{font-family:var(--fn);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg)}
+.rep-badge small{font-weight:500;color:var(--fg2)}
+.set-title{margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.25}
+.set-meta{margin:-8px 0 0;font-size:13.5px;color:var(--fg2);font-variant-numeric:tabular-nums}
+
+/* Ring + Big Upright SF Pro Clock */
+.dial-wrap{display:grid;place-items:center;padding:4px 0}
+.clock{font-family:var(--fn);font-size:clamp(76px,22vw,138px);font-weight:700;line-height:.95;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ph);text-align:center}
+.clock.warn{animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.pbar{height:6px;border-radius:999px;background:var(--fill);overflow:hidden}
+.pbar span{display:block;height:100%;width:0;background:var(--ph);border-radius:999px;transition:width .15s linear}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dots b{width:9px;height:9px;border-radius:50%;background:var(--fill2)}
+.dots b.on{background:var(--ph)}
+.dots b.cur{background:var(--ph);box-shadow:0 0 0 3px color-mix(in srgb,var(--ph) 25%,transparent)}
+.nextbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--fill);border-radius:14px;padding:10px 14px;font-size:14px}
+.nextbar small{color:var(--fg2);font-weight:600;margin-right:8px}
+.rest-adj{display:flex;align-items:center;justify-content:center;gap:10px}
+.rest-adj button{padding:7px 16px;border-radius:999px;background:var(--fill);font-weight:700;font-variant-numeric:tabular-nums}
+.hrbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--green-soft);border-radius:16px;padding:12px 14px;color:var(--green)}
+.hrbox b{font-size:15px;display:block}
+.hrbox small{font-size:12.5px;opacity:.85}
+.hrnum{font-family:var(--fn);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+
+/* Apple Workout Main Transport Controls */
+.transport{display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:10px;margin-top:2px}
+.transport button{height:56px;border-radius:999px;background:var(--fill);color:var(--fg);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.transport .go{background:var(--ph);color:#fff;font-size:19px;font-weight:700;box-shadow:0 6px 20px color-mix(in srgb,var(--ph) 32%,transparent)}
+
+/* 1-Tap Poolside Control Center Strip (ALL 1-tap direct, ZERO hidden menus) */
+.quick5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.quick5 button{background:var(--card);box-shadow:var(--shadow);border-radius:14px;padding:10px 4px;display:grid;justify-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--fg)}
+.quick5 button svg{width:19px;height:19px;color:var(--blue)}
+.quick5 button.off svg,.quick5 button.off{color:var(--red)}
+.quick5 button.active{background:var(--blue-soft);color:var(--blue)}
+
+/* Touchpads (Arrival / Group Speed) */
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.pad{background:var(--fill);border-radius:16px;padding:12px 8px;display:grid;justify-items:center;gap:2px;border-bottom:4px solid var(--orange)}
+.pad b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad span{font-family:var(--fn);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg)}
+.pad small{font-size:11.5px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.pad.got{background:var(--green-soft);border-bottom-color:var(--green)}
+.pad.got span{color:var(--green)}
+.pad.got.slow{background:var(--red-soft);border-bottom-color:var(--red)}
+.pad.got.slow span{color:var(--red)}
+.pad.wait{opacity:.45;border-bottom-color:transparent}
+
+/* Empty Onboarding Card */
+.empty-hero{text-align:center;padding:28px 16px;display:grid;gap:14px}
+.empty-hero h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.empty-hero p{margin:-6px 0 0;color:var(--fg2);font-size:14px}
+.empty-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.empty-tile{background:var(--fill);border-radius:18px;padding:16px 12px;display:grid;gap:6px;justify-items:center;text-align:center}
+.empty-tile span.ic{font-size:26px}
+.empty-tile b{font-size:15px}
+.empty-tile small{font-size:12px;color:var(--fg2)}
+.empty-tile.hl{background:var(--blue-soft);color:var(--blue)}
+.empty-tile.hl small{color:var(--blue);opacity:.8}
+
+/* Plan & Roster Action Tiles */
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border-radius:16px;padding:12px 8px;box-shadow:var(--shadow);display:grid;justify-items:center;gap:4px;text-align:center}
+.tile span{font-size:22px}
+.tile b{font-size:13px;font-weight:700}
+.tile.on{background:var(--blue-soft);color:var(--blue)}
+
+/* Plan Rows */
+.gno{width:28px;height:28px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-family:var(--fn);font-size:14px;font-weight:700;flex:none}
+.ginfo{flex:1;min-width:0;display:grid;gap:3px}
+.ginfo b{font-size:15.5px;font-weight:600;line-height:1.3}
+.gchips{display:flex;flex-wrap:wrap;gap:5px}
+.gchips i{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--fill);color:var(--fg2)}
+.gchips i.t{background:var(--blue-soft);color:var(--blue)}
+.gchips i.r{background:var(--orange-soft);color:var(--orange)}
+.gchips i.g{background:var(--green-soft);color:var(--green)}
+.gact{color:var(--fg3);font-size:18px;flex:none}
+.irow.active-g{background:var(--blue-soft)}
+
+/* Floating Sticky Action Bar on Plan */
+.planbar{position:sticky;bottom:calc(var(--tabh) + 10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 14px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border:0.5px solid var(--sep);box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.planbar .meta{font-size:13.5px;font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums}
+
+/* Inputs & Steppers */
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;background:var(--fill);border:1px solid transparent;border-radius:12px;padding:10px 12px;font-size:16px;color:var(--fg)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);background:var(--card)}
+textarea{resize:vertical;line-height:1.6}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:34px;height:34px;border-radius:50%;background:var(--fill);font-size:18px;font-weight:700;display:grid;place-items:center}
+.stp output{min-width:54px;text-align:center;font-family:var(--fn);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.switch{position:relative;width:51px;height:31px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--fill2);transition:background .2s}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .2s}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span::after{transform:translateX(20px)}
+
+/* Roster Chips & Tables */
+.chips-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{padding:5px 11px;border-radius:999px;background:var(--fill);font-size:13.5px;font-weight:600}
+.tbl-wrap{overflow-x:auto}
+table.itbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.itbl th,table.itbl td{padding:9px 8px;border-bottom:0.5px solid var(--sep);text-align:right;white-space:nowrap}
+table.itbl th:first-child,table.itbl td:first-child{text-align:left}
+table.itbl thead th{font-size:12px;color:var(--fg2);font-weight:600}
+table.itbl td b{font-family:var(--fn);font-size:17px}
+table.itbl tr.best td b{color:var(--green)} table.itbl tr.worst td b{color:var(--red)}
+
+/* Bottom Frosted iOS Tab Bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);
+  padding:6px max(12px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+  border-top:0.5px solid var(--sep)}
+.tabbar button{display:grid;justify-items:center;gap:2px;padding:4px 0;color:var(--fg2);font-size:11px;font-weight:600}
+.tabbar button svg{width:23px;height:23px;stroke-width:1.9}
+.tabbar button.on{color:var(--blue)}
+.tabbar button.on svg{stroke-width:2.3}
+
+/* Native iOS Bottom Sheet Dialog */
+dialog.sheet{border:0;padding:0;width:min(540px,100vw);max-width:100vw;max-height:88dvh;background:var(--card);color:var(--fg);
+  border-radius:24px;box-shadow:0 24px 64px rgba(0,0,0,.38);overflow:hidden;margin:auto}
+dialog.sheet[open]{display:flex;flex-direction:column;animation:sheetPop .24s cubic-bezier(.22,1,.36,1)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.44);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (max-width:759px){
+  dialog.sheet{margin:auto auto 0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  dialog.sheet[open]{animation:sheetUp .28s cubic-bezier(.32,.72,0,1)}
+  dialog.sheet::before{content:"";display:block;width:36px;height:4.5px;border-radius:999px;background:var(--fill2);margin:8px auto -2px;flex:none}
+}
+@keyframes sheetUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes sheetPop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 10px}
+.sh-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.sh-x{width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--fg2);display:grid;place-items:center;font-size:14px;font-weight:700}
+.sh-body{padding:6px 18px 18px;overflow-y:auto;flex:1 1 auto;display:grid;gap:12px}
+.sh-foot{padding:12px 18px 16px;border-top:0.5px solid var(--sep);display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* Dynamic Island Top Toast */
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:120;
+  display:flex;align-items:center;gap:10px;padding:10px 14px 10px 18px;border-radius:999px;
+  background:rgba(28,28,30,.92);color:#fff;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border:0.5px solid rgba(255,255,255,.15);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px;font-weight:600;max-width:calc(100vw - 24px);
+  animation:toastIn .22s cubic-bezier(.22,1,.36,1)}
+.toast button{padding:5px 12px;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-12px) scale(.95)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+/* License Gate */
+.licgate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:var(--bg);overflow-y:auto}
+.liccard{width:min(400px,100%);background:var(--card);border-radius:26px;padding:30px 24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.22);display:grid;gap:15px;text-align:center}
+.liclogo{width:58px;height:58px;border-radius:15px;margin:0 auto;overflow:hidden;box-shadow:0 8px 24px rgba(0,122,255,.28)}
+.licinp{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.licerr{margin:-6px 0 0;color:var(--red);font-size:13px;font-weight:600;min-height:1.2em}
+
+/* Template Cards */
+.tpl{background:var(--fill);border-radius:16px;padding:14px 16px;display:grid;gap:6px}
+.tpl-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tpl-tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+.tpl h3{margin:0;font-size:16px}
+.tpl p{margin:0;font-size:13px;color:var(--fg2);line-height:1.5}
+.tpl ol{margin:2px 0;padding-left:18px;font-size:12.5px;opacity:.88;display:grid;gap:2px}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button type="button" id="toastAct" hidden></button></div>
+
+<!-- PRO License Gate -->
+<div class="licgate" id="licGate" hidden role="dialog" aria-modal="true">
+  <div class="liccard">
+    <div class="liclogo"><svg viewBox="0 0 48 48"><defs><linearGradient id="lg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#007AFF"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lg0)"/><path d="M21 8h6M24 8v3" stroke="#fff" stroke-opacity=".85" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="26" r="13.5" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="2.4"/><path d="M16.5 31c3.8-1.4 6.6-6.8 8.3-13.5 2.4 4.8 5.2 9.4 9.7 13.5-4.3-1.4-8.4-1.8-18 0z" fill="#fff"/></svg></div>
+    <h2 style="margin:0;font-size:23px;letter-spacing:-.02em">泳鲨计时台 <span class="pro">PRO v3</span></h2>
+    <p style="margin:-6px 0 0;color:var(--fg2);font-size:13.5px">输入专属激活码解锁使用。<br>激活后本机记住，联网自动云端备份课表，池边无网照常计时。</p>
+    <input type="text" id="licInput" class="licinp" placeholder="YS-XXXX-XXXX" maxlength="16" autocomplete="off" spellcheck="false">
+    <p class="licerr" id="licErr"></p>
+    <button type="button" class="btn primary block" id="licBtn" style="padding:14px;font-size:17px">立即激活</button>
+    <p style="margin:0;font-size:12px;color:var(--fg2);padding-top:8px;border-top:0.5px solid var(--sep)">💡 iPhone 请点 Safari 底部「分享」→「添加到主屏幕」，即可全屏像原生 App 一样使用。</p>
+  </div>
+</div>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 48 48"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#007AFF"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lg1)"/><path d="M21 8h6M24 8v3" stroke="#fff" stroke-opacity=".85" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="26" r="13.5" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="2.4"/><path d="M16.5 31c3.8-1.4 6.6-6.8 8.3-13.5 2.4 4.8 5.2 9.4 9.7 13.5-4.3-1.4-8.4-1.8-18 0z" fill="#fff"/></svg></span>
+    <b>泳鲨计时台</b><span class="pro">PRO</span>
+  </div>
+  <div class="theme-seg" role="group" aria-label="外观模式">
+    <button type="button" data-theme="light" title="日间">☀️</button>
+    <button type="button" data-theme="dark" title="夜间">🌙</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- ==================== TAB 1: 计时 ==================== -->
+  <section class="page" id="page-timer">
+    <div class="seg" id="modeSeg" role="tablist">
+      <button type="button" data-mode="plan" class="on">跟计划</button>
+      <button type="button" data-mode="avg">分组掐表</button>
+      <button type="button" data-mode="lap">单表</button>
+    </div>
+
+    <!-- MODE A: 跟计划 -->
+    <div id="mode-plan" style="display:grid;gap:14px">
+      <!-- Empty Onboarding -->
+      <div class="card empty-hero" id="planEmpty" hidden>
+        <h2>今天准备怎么练？</h2>
+        <p>选一套专业课表，或者直接语音/粘贴你的计划，1 秒开表。</p>
+        <div class="empty-grid">
+          <button type="button" class="empty-tile hl" id="emptyTplBtn"><span class="ic">🎯</span><b>按短板选课</b><small>后程掉速 / 打基础等 6 套</small></button>
+          <button type="button" class="empty-tile" id="emptyVoiceBtn"><span class="ic">🎙</span><b>语音 / 文字速录</b><small>说一整段自动拆组</small></button>
+        </div>
+        <button type="button" class="btn block" id="emptyLibBtn">📚 从我的常用课表选</button>
+      </div>
+
+      <!-- Active Scoreboard -->
+      <div id="planActive" style="display:grid;gap:12px">
+        <div class="hero" id="hero">
+          <div class="hero-top">
+            <span class="pill"><i></i><span id="phaseLbl">游进</span></span>
+            <span class="rep-badge" id="repLbl"></span>
+          </div>
+          <div>
+            <h2 class="set-title" id="setTitle"></h2>
+            <p class="set-meta" id="setMeta"></p>
+          </div>
+          <div class="dial-wrap"><div class="clock" id="clock">0:00</div></div>
+          <div class="pbar"><span id="pbar"></span></div>
+          <div class="dots" id="dots"></div>
+          <div class="rest-adj" id="restAdj" hidden>
+            <button type="button" id="adjMinus">−10″</button>
+            <span style="font-size:12.5px;color:var(--fg2)">本次微调</span>
+            <button type="button" id="adjPlus">+10″</button>
+          </div>
+          <div class="hrbox" id="hrBox" hidden>
+            <div><b>测 10 秒心率</b><small>10 秒脉搏需在 30 次以下再出发</small></div>
+            <div class="hrnum" id="hrNum">10</div>
+            <button type="button" class="btn sm" id="hrBtn" style="background:var(--green);color:#fff">开始</button>
+          </div>
+          <div class="nextbar" id="nextBar">
+            <div><small>下一步</small><span id="nextTxt"></span></div>
+            <span style="font-size:12px;color:var(--fg2)" id="totLbl"></span>
+          </div>
+          <div class="transport">
+            <button type="button" id="btnPrev" aria-label="上一步">‹</button>
+            <button type="button" class="go" id="btnStart">开始</button>
+            <button type="button" id="btnNext" aria-label="下一步">›</button>
+          </div>
+        </div>
+
+        <!-- All 5 Poolside Controls: 1-Tap Direct, ZERO Hidden Menus -->
+        <div class="quick5">
+          <button type="button" id="qSound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span id="qSoundTxt">声音开</span></button>
+          <button type="button" id="qEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>改这组</span></button>
+          <button type="button" id="qArrive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 21v-1a4.5 4.5 0 0 0-3-4.2"/></svg><span>到边/排人</span></button>
+          <button type="button" id="qRestart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>重来</span></button>
+          <button type="button" id="qFs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>全屏</span></button>
+        </div>
+
+        <!-- Live Arrival Touchpads -->
+        <div class="card" id="arriveCard" hidden>
+          <div class="card-title">
+            <span>到边计时 <small id="arrSub"></small></span>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn sm" id="arrUndo">撤销</button>
+              <button type="button" class="btn sm soft" id="arrCopy">复制成绩</button>
+            </div>
+          </div>
+          <div class="pads" id="arrPads"></div>
+        </div>
+
+        <!-- Today's Groups Quick Jump List -->
+        <div class="ilist" id="runList"></div>
+      </div>
+    </div>
+
+    <!-- MODE B: 分组掐表（含自动间歇倒计时） -->
+    <div id="mode-avg" hidden style="display:grid;gap:14px">
+      <div id="avgSetupBox" style="display:grid;gap:12px">
+        <div class="ilist" id="avgSetupList"></div>
+        <button type="button" class="btn primary block" id="avgStartBtn" style="padding:15px;font-size:17px">开始分组测速</button>
+      </div>
+      <div id="avgLiveBox" hidden style="display:grid;gap:12px">
+        <div class="hero" id="avgHero">
+          <div class="hero-top">
+            <span class="pill"><i></i><span id="avgPhaseLbl">待出发</span></span>
+            <span class="rep-badge" id="avgPosLbl"></span>
+          </div>
+          <div class="dial-wrap"><div class="clock" id="avgClock">0:00.0</div></div>
+          <p class="set-meta" id="avgMsg" style="text-align:center;margin:0"></p>
+          <button type="button" class="btn primary block" id="avgMainBtn" style="padding:15px;font-size:18px;background:var(--ph)">出发 · 第 1 趟</button>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+            <button type="button" class="btn sm" id="avgStopBtn">停表</button>
+            <button type="button" class="btn sm" id="avgRedoBtn">重来本趟</button>
+            <button type="button" class="btn sm" id="avgUndoBtn">撤销到边</button>
+            <button type="button" class="btn sm danger" id="avgEndBtn">结束并保存</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>点击队员记到边</span><small id="avgGapLbl"></small></div>
+          <div class="pads" id="avgPads"></div>
+        </div>
+        <div class="card" id="avgResCard">
+          <div class="card-title"><span>各组平均成绩</span><button type="button" class="btn sm soft" id="avgCopyBtn">复制成绩</button></div>
+          <div class="tbl-wrap" id="avgTbl"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE C: 单表（Apple Clock Stopwatch） -->
+    <div id="mode-lap" hidden style="display:grid;gap:14px">
+      <div class="hero" style="padding:28px 18px 22px">
+        <div class="dial-wrap"><div class="clock" id="lapClock" style="font-size:clamp(64px,18vw,112px)">0:00.00</div></div>
+        <p class="set-meta" id="lapCur" style="text-align:center;margin:-6px 0 4px">&nbsp;</p>
+        <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:12px">
+          <button type="button" class="btn" id="lapMarkBtn" style="height:56px;font-size:17px">分段</button>
+          <button type="button" class="btn primary" id="lapGoBtn" style="height:56px;font-size:18px">开始</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>分段记录</span><button type="button" class="btn sm soft" id="lapCopyBtn">复制</button></div>
+        <div class="tbl-wrap" id="lapTbl"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 课表 ==================== -->
+  <section class="page" id="page-plan" hidden>
+    <div class="ltitle"><h1>课表</h1><span class="sub" id="planStatLbl">0 组 · 0 米</span></div>
+
+    <div class="tiles3">
+      <button type="button" class="tile" id="tVoice"><span>🎙</span><b>语音/文字速录</b></button>
+      <button type="button" class="tile" id="tTpl"><span>🎯</span><b>按短板选课</b></button>
+      <button type="button" class="tile" id="tLib"><span>📚</span><b>常用与记录</b></button>
+    </div>
+
+    <!-- Subview A: 今日课表 -->
+    <div id="planSub-today" style="display:grid;gap:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px">
+        <strong style="font-size:15px">今日训练组</strong>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm soft" id="addGrpBtn">＋ 加一组</button>
+          <button type="button" class="btn sm" id="clearGrpBtn">清空</button>
+        </div>
+      </div>
+      <div class="ilist" id="planList"></div>
+      <div class="planbar">
+        <span class="meta" id="planBarMeta">0 组 · 0 米</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn sm" id="savePlanBtn">存为常用</button>
+          <button type="button" class="btn sm primary" id="goTimerBtn">去计时 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subview B: 常用课表与记录 -->
+    <div id="planSub-lib" hidden style="display:grid;gap:12px">
+      <div class="seg" id="libSeg">
+        <button type="button" data-lt="plans" class="on" id="ltPlans">常用课表</button>
+        <button type="button" data-lt="records" id="ltRecs">训练记录</button>
+      </div>
+      <input type="text" id="libSearch" placeholder="搜索课表名称、泳姿、备注…">
+      <div id="libCards" style="display:grid;gap:10px"></div>
+      <div class="card">
+        <div class="card-title"><span>数据与授权</span><small>v3.0 预览版</small></div>
+        <div id="licInfoLine" style="font-size:13px;color:var(--fg2)">本地存储 + 联网自动云端备份</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn sm" id="bkExpBtn">导出备份</button>
+          <button type="button" class="btn sm" id="bkImpBtn">导入备份</button>
+          <button type="button" class="btn sm" id="licSwBtn" hidden>切换激活码</button>
+          <input type="file" id="bkFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 队员 ==================== -->
+  <section class="page" id="page-team" hidden>
+    <div class="ltitle"><h1>队员</h1><span class="sub" id="teamCntLbl">0 人</span></div>
+
+    <div class="card">
+      <div class="card-title"><span>全站共用名单</span><button type="button" class="btn sm primary" id="editRosterBtn">批量编辑名单</button></div>
+      <div class="chips-wrap" id="rosterChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>CSS 临界游速测试</span><small>距离差 ÷ 时间差</small></div>
+      <div class="seg" id="cssPairSeg">
+        <button type="button" data-pair="400,200" class="on">400 + 200</button>
+        <button type="button" data-pair="200,100">200 + 100</button>
+        <button type="button" data-pair="200,50">200 + 50</button>
+      </div>
+      <div class="tbl-wrap" id="cssInTbl"></div>
+      <button type="button" class="btn primary block" id="cssSaveBtn">保存测试结果</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>个人配速表（5 档专业区）</span><button type="button" class="btn sm soft" id="cssCopyBtn">复制配速表</button></div>
+      <div class="seg" id="cssZoneSeg"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">每趟距离
+          <select id="cssDistSel"><option value="25">25 米</option><option value="50">50 米</option><option value="100" selected>100 米</option><option value="200">200 米</option><option value="400">400 米</option></select>
+        </label>
+        <label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">比 CSS（秒/100m）
+          <input type="number" id="cssOffInp" step="1" min="-15" max="30" inputmode="numeric">
+        </label>
+        <label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">每趟休息（秒）
+          <input type="number" id="cssRestInp" step="5" min="0" max="300" inputmode="numeric">
+        </label>
+      </div>
+      <p id="cssTip" style="margin:0;font-size:12.5px;color:var(--fg2);line-height:1.5"></p>
+      <div class="tbl-wrap" id="cssOutTbl"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Native iOS 3-Tab Bottom Bar -->
+<nav class="tabbar" aria-label="主导航">
+  <button type="button" data-tab="timer" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg><span>计时</span></button>
+  <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9"/><path d="M4 4l5 5M9 4v5H4M9 14h7M9 17h5"/></svg><span>课表</span></button>
+  <button type="button" data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 11 0v1"/><path d="M16 5.5a3 3 0 0 1 0 5.5M21.5 20v-1a4.5 4.5 0 0 0-3.5-4.4"/></svg><span>队员</span></button>
+</nav>
+
+<!-- ==================== iOS BOTTOM SHEETS ==================== -->
+<!-- 1. Voice / Bulk Paste Sheet -->
+<dialog class="sheet" id="voiceDlg">
+  <div class="sh-head"><h2>🎙 语音 / 文字速录</h2><button type="button" class="sh-x" data-close="voiceDlg">✕</button></div>
+  <div class="sh-body">
+    <p style="margin:0;font-size:13px;color:var(--fg2)">直接粘贴微信课表或用手机语音说一整段（句号自动拆组）：如「4个25自由泳双臂撸手。三组8个50自，55标，25间歇。」</p>
+    <textarea id="bulkTxt" rows="7" placeholder="粘贴或语音说出今天的训练计划…"></textarea>
+    <p id="parseMsg" style="margin:0;font-size:13px;color:var(--green)"></p>
+  </div>
+  <div class="sh-foot">
+    <button type="button" class="btn sm" id="fillExBtn">填入示例</button>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn sm" id="parseAddBtn">追加</button>
+      <button type="button" class="btn sm primary" id="parseGoBtn">识别并开练</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- 2. Scenario Templates Sheet -->
+<dialog class="sheet" id="tplDlg">
+  <div class="sh-head"><h2>🎯 按学员情况选课表</h2><button type="button" class="sh-x" data-close="tplDlg">✕</button></div>
+  <div class="sh-body" id="tplBody"></div>
+</dialog>
+
+<!-- 3. Edit Single Group Sheet -->
+<dialog class="sheet" id="editDlg">
+  <div class="sh-head"><h2 id="editTitle">调整本组</h2><button type="button" class="sh-x" data-close="editDlg">✕</button></div>
+  <div class="sh-body" id="editBody"></div>
+  <div class="sh-foot">
+    <button type="button" class="btn sm danger" id="editDelBtn">删除此组</button>
+    <button type="button" class="btn sm primary" data-close="editDlg">完成</button>
+  </div>
+</dialog>
+
+<!-- 4. Arrive / Lineup Sheet -->
+<dialog class="sheet" id="arrDlg">
+  <div class="sh-head"><h2>👥 到边计时与出发设置</h2><button type="button" class="sh-x" data-close="arrDlg">✕</button></div>
+  <div class="sh-body">
+    <div class="ilist">
+      <div class="irow"><div><b>开启到边计时</b><div style="font-size:12px;color:var(--fg2)">池边点队员名字记个人成绩</div></div><label class="switch"><input type="checkbox" id="swArrive"><span></span></label></div>
+      <div class="irow"><div><b>间隔出发</b><div style="font-size:12px;color:var(--fg2)">同一道队员按秒数依次出发</div></div><label class="switch"><input type="checkbox" id="swStagger"><span></span></label></div>
+      <div class="irow"><div><b>出发间隔</b></div><div class="stp"><button type="button" id="gapM">−</button><output id="gapVal">5 秒</output><button type="button" id="gapP">+</button></div></div>
+      <div class="irow"><div><b>每道人数</b></div><div class="stp"><button type="button" id="cntM">−</button><output id="cntVal">3 人</output><button type="button" id="cntP">+</button></div></div>
+    </div>
+    <button type="button" class="btn soft block" id="arrEditRoster">编辑队员名单</button>
+  </div>
+  <div class="sh-foot"><span></span><button type="button" class="btn sm primary" data-close="arrDlg">完成</button></div>
+</dialog>
+
+<!-- 5. Roster Edit Sheet -->
+<dialog class="sheet" id="rosterDlg">
+  <div class="sh-head"><h2>批量编辑队员名单</h2><button type="button" class="sh-x" data-close="rosterDlg">✕</button></div>
+  <div class="sh-body">
+    <p style="margin:0;font-size:13px;color:var(--fg2)">换行、空格、逗号、顿号隔开都可以，保存后到边计时、分组掐表、CSS 配速全站共用。</p>
+    <textarea id="rosterTxt" rows="8" placeholder="小明 小红 小刚&#10;李一、王二，张三"></textarea>
+  </div>
+  <div class="sh-foot"><span id="rosterCnt" style="font-size:13px;color:var(--fg2)"></span><button type="button" class="btn sm primary" id="rosterSaveBtn">保存名单</button></div>
+</dialog>
+
+<script src="voice-pack.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pad2=n=>String(n).padStart(2,'0');
+const now=()=>performance.now();
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad2(s%60)};
+const fmtShort=s=>s<60?s+'"':(s%60?Math.floor(s/60)+"'"+(s%60)+'"':s/60+"'");
+const fmtSplit=s=>{const c=Math.round(Math.max(0,s)*100),m=Math.floor(c/6000),sec=Math.floor(c/100)%60,cs=c%100;return (m?m+':'+pad2(sec):sec)+'.'+pad2(cs)};
+const fmtTenth=ms=>{const t=Math.floor(Math.max(0,ms)/100);return Math.floor(t/600)+':'+pad2(Math.floor(t/10)%60)+'.'+t%10};
+const fmtCs=ms=>{const c=Math.floor(Math.max(0,ms)/10);return Math.floor(c/6000)+':'+pad2(Math.floor(c/100)%60)+'.'+pad2(c%100)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const LIC_MODE=!!document.querySelector('meta[name="swim-license"][content="on"]');
+
+/* ---------- Toast & Dialogs ---------- */
+let toastT=0;
+function toast(msg,act){
+  $('toastMsg').textContent=msg;
+  const b=$('toastAct');
+  if(act){b.hidden=false;b.textContent=act.label;b.onclick=()=>{b.hidden=true;$('toast').hidden=true;act.fn()}}
+  else b.hidden=true;
+  $('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,act?4200:2400);
+}
+function openDlg(id){const d=$(id);if(d&&!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
+function closeDlg(id){const d=$(id);if(d){try{d.close()}catch(e){d.removeAttribute('open')}}}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeDlg(b.dataset.close));
+document.querySelectorAll('dialog.sheet').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)closeDlg(d.id)}));
+
+async function copyText(txt,msg){
+  try{await navigator.clipboard.writeText(txt);toast(msg||'已复制')}
+  catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(msg||'已复制')}
+}
+
+/* ---------- Theme ---------- */
+let theme=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+function applyTheme(t){
+  theme=t;document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('swim-theme',t)}catch(e){}
+  document.querySelectorAll('.theme-seg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===t));
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#000000':'#F2F2F7';
+}
+document.querySelectorAll('.theme-seg button').forEach(b=>b.onclick=()=>applyTheme(b.dataset.theme));
+applyTheme(theme);
+
+/* ---------- Storage (100% Compatible with v1/v2 Keys) ---------- */
+const PKEY='swim-plan-v3',LKEY='swim-lib-v1',CKEY='swim-cue-v1',TBKEY='swim-tools-v1';
+let plan=(()=>{try{const p=JSON.parse(localStorage.getItem(PKEY));if(Array.isArray(p))return p}catch(e){}return []})();
+let lib=(()=>{try{const v=JSON.parse(localStorage.getItem(LKEY));if(v&&Array.isArray(v.plans)&&Array.isArray(v.records))return v}catch(e){}return {plans:[],records:[]}})();
+let cfg=(()=>{
+  let c={};try{c=JSON.parse(localStorage.getItem(CKEY))||{}}catch(e){}
+  c=Object.assign({sound:'both',arrive:false,stagger:false,gapSec:5,roster:[],lanes:[{n:3,lineup:[]}]},c);
+  if(!Array.isArray(c.roster))c.roster=[];
+  if(!Array.isArray(c.lanes)||!c.lanes.length)c.lanes=[{n:3,lineup:[]}];
+  return c;
+})();
+let tb=(()=>{
+  let t={};try{t=JSON.parse(localStorage.getItem(TBKEY))||{}}catch(e){}
+  t=Object.assign({sets:3,reps:4,dist:50,repRest:0,setRest:0,zone:'',css:{},lap:{acc:0,wall:0,run:false,laps:[]}},t);
+  if(!t.css||typeof t.css!=='object')t.css={};
+  if(!t.css.res)t.css.res={};
+  if(!Array.isArray(t.css.pair))t.css.pair=[400,200];
+  if(!t.css.off)t.css.off={};
+  if(!t.css.rest)t.css.rest={};
+  if(!t.css.dist)t.css.dist=100;
+  return t;
+})();
+function savePlan(){try{localStorage.setItem(PKEY,JSON.stringify(plan))}catch(e){}if(window.__swimSyncSoon)window.__swimSyncSoon()}
+function saveLib(){try{localStorage.setItem(LKEY,JSON.stringify(lib))}catch(e){}if(window.__swimSyncSoon)window.__swimSyncSoon()}
+function saveCfg(){try{localStorage.setItem(CKEY,JSON.stringify(cfg))}catch(e){}}
+function saveTb(){try{localStorage.setItem(TBKEY,JSON.stringify(tb))}catch(e){}}
+
+/* ---------- Audio + Offline Coach Voice Pack ---------- */
+let ctx=null,soundOn=true,packBuf={},packLoading=null;
+function audio(){
+  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ctx=new AC()}
+  if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
+  loadPack();
+}
+function loadPack(){
+  if(packLoading||!ctx||typeof VOICE_PACK==='undefined')return;
+  packLoading=Promise.all(Object.keys(VOICE_PACK).map(k=>new Promise(res=>{
+    try{const bin=atob(VOICE_PACK[k]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+      ctx.decodeAudioData(a.buffer,b=>{packBuf[k]=b;res()},()=>res())}catch(e){res()}
+  })));
+}
+function beep(freq=1200,dur=220,times=1,gap=90){
+  if(!soundOn||!ctx)return;
+  for(let k=0;k<times;k++){
+    const t0=ctx.currentTime+k*(dur+gap)/1000,o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.001,t0);g.gain.exponentialRampToValueAtTime(.32,t0+.015);
+    g.gain.exponentialRampToValueAtTime(.001,t0+dur/1000);o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+dur/1000+.02);
+  }
+}
+function sayClip(k){
+  if(!soundOn||!ctx||!packBuf[k])return false;
+  const s=ctx.createBufferSource();s.buffer=packBuf[k];s.connect(ctx.destination);s.start();return true;
+}
+const NUM_ZH=['','一','二','三','四','五','六','七','八','九','十'];
+function cueCount(n){
+  if(!soundOn)return;
+  if(n>=1&&n<=10&&sayClip(NUM_ZH[n]))return;
+  beep(1080,100);
+}
+function cueGo(){beep(1360,420);setTimeout(()=>sayClip('出发'),180)}
+function cueDone(){beep(960,180,3,90)}
+
+/* ---------- High-Tolerance Natural Language Plan Parser ---------- */
+const STROKES=['自由泳','蛙泳','仰泳','蝶泳','混合泳'];
+const KINDS=['打腿','单臂撸手','双臂撸手','完整配合'];
+const TIME="(\\d+\\s*['分:]\\s*\\d{1,2}\\s*(?:秒|s|\")?|\\d+(?:\\.\\d+)?\\s*分钟?|半分钟?|\\d+\\s*(?:秒|s|\")|\\d+)";
+const TIME_S="(\\d+\\s*['分:]\\s*\\d{1,2}\\s*(?:秒|s|\")?|\\d+(?:\\.\\d+)?\\s*分钟?|半分钟?|\\d+\\s*(?:秒|s|\"))";
+function normLine(raw){
+  let s=String(raw||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/：/g,':').replace(/（/g,'(').replace(/）/g,')').replace(/／/g,'/').replace(/[＇′’]/g,"'").replace(/[＂″”]/g,'"');
+  s=s.replace(/(\d+)[一二三四五六七八九十](?=[秒分米个趟组间休标])/g,'$1');
+  const cn={'一':1,'二':2,'两':2,'俩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+  s=s.replace(/([一二两俩三四五六七八九十])\s*(?=[组个趟次条遍轮分])/g,(_,c)=>String(cn[c]));
+  return s.trim();
+}
+function toSec(t){
+  t=String(t||'').replace(/\s/g,'').replace(/(?:秒|s|")$/i,'');
+  if(/^半分钟?$/.test(t))return 30;
+  let m=t.match(/^(\d+)['分:](\d{1,2})$/);if(m)return +m[1]*60+ +m[2];
+  m=t.match(/^(\d+(?:\.\d+)?)分钟?$/);if(m)return Math.round(+m[1]*60);
+  return Math.round(+t)||0;
+}
+const getStroke=s=>/混|\bIM\b/i.test(s)?'混合泳':/蛙|\bBR\b/i.test(s)?'蛙泳':/仰|\bBK\b/i.test(s)?'仰泳':/蝶|海豚|\bFL\b/i.test(s)?'蝶泳':'自由泳';
+const getKind=s=>/单臂|单手/.test(s)?'单臂撸手':/双臂|双手|[橹撸划拉]手|夹板|\bpull\b/i.test(s)?'双臂撸手':/腿|踢腿|\bkick\b/i.test(s)?'打腿':'完整配合';
+const validDist=d=>d>=15&&d<=3000&&(d%25===0||[15,20,30,40,60,80].includes(d));
+function cleanNote(n){
+  for(let k=0;k<3;k++){
+    n=n.replace(/^[\s，,；;。、·:\-—@]+/,'')
+       .replace(/^(?:混合泳|混合|混|自由泳|自由|自|蛙泳|蛙|仰泳|仰|蝶泳|蝶)(?=[腿单双橹撸划拉配完]|$|[\s，,])/,'')
+       .replace(/^(?:打腿|踢腿|腿|单臂[橹撸划]?手?|双臂[橹撸划]?手?|[橹撸划拉]手|完整配合|配合)/,'')
+       .replace(/^(?:米|m)(?=$|[\s，,])/i,'');
+  }
+  return n.replace(/[，,；;。、]{2,}/g,'，').replace(/^[\s，,；;。、·:\-—]+|[\s，,；;。、·:\-—]+$/g,'');
+}
+function parsePlan(text){
+  const items=[],skipped=[];let block=null,last=null,secTag='';
+  const clauses=[];
+  String(text||'').split(/\r?\n/).forEach(l=>{
+    if(!l.trim()){clauses.push('');return}
+    l.split(/[。；;]+/).forEach(p=>{if(p.trim())clauses.push(p)});
+  });
+  clauses.forEach(raw=>{
+    let s=normLine(raw);if(!s){block=null;secTag='';return}
+    s=s.replace(/^(?:第\s*\d+\s*组\s*[.、:·\-]?|\(?\d+\)?\s*[.、．:)）]|[-*•·])\s*/,'');
+    const hdr=s.match(/^[【\[]?(热身|准备活动|技术|主项|有氧|耐力|速度|冲刺|放松|整理)[】\]]?\s*[:]?$/);
+    if(hdr){secTag=hdr[1];block=null;return}
+    const pref=s.match(/^[【\[]?(热身|准备活动|主项|放松|整理)[】\]]?\s*:\s*(.+)$/);
+    if(pref){secTag=pref[1];s=pref[2].trim()}
+    let inlineSets=1;
+    let m=s.match(/^(\d+)\s*组\s*(?=\d+\s*(?:[x×X*✕乘]|个|趟|次|条)\s*\d+)/);
+    if(m){
+      const after=s.replace(/^(\d+)\s*组\s*(\d+)\s*(?:[x×X*✕乘]|个|趟|次|条)\s*(\d+)\s*(?:米|m)?\s*/i,'');
+      if(!after){const bm=s.match(/^(\d+)\s*组\s*(\d+)\s*(?:[x×X*✕乘]|个|趟|次|条)\s*(\d+)/);block={reps:+bm[2],dist:+bm[3],items:[]};return}
+      inlineSets=Math.max(1,Math.min(10,+m[1]));s=s.slice(m[0].length).trim();
+    }
+    if(/^同上/.test(s)&&last){const it=clone(last);items.push(it);last=it;return}
+    let reps=0,dist=0,rest_=s;
+    m=s.match(/(\d+)\s*(?:米|m)?\s*(?:[x×X*✕乘]|个|趟|次|条)\s*(\d+)\s*(?:米|m)?/i);
+    if(m){const a=+m[1],b=+m[2];if(a>=25&&b<=50&&validDist(a)&&!validDist(b)){dist=a;reps=b}else{reps=a;dist=b}rest_=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}
+    else if((m=s.match(/^(\d{2,4})\s*(?:米|m)?(?![\d:'"秒分s])/i))&&validDist(+m[1])){reps=block?block.reps:1;dist=+m[1];rest_=s.slice(m[0].length)}
+    else if((m=s.match(/(?:^|[^\d:'"分秒])(\d{2,4})\s*(?:米|m)(?![\d])/i))&&validDist(+m[1])){reps=block?block.reps:1;dist=+m[1];rest_=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}
+    else if((m=s.match(/(?:^|[^\d:'"分秒])(\d{2,4})\s*(?=(?:自由泳|自由|自|蛙泳|蛙|仰泳|仰|蝶泳|蝶|混合泳|混|打腿|腿|单臂|双臂|[橹撸划]手|配合))/))&&validDist(+m[1])){reps=block?block.reps:1;dist=+m[1];rest_=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}
+    if(!dist||dist<15||dist>3000||reps<1||reps>50){
+      const tm=s.match(new RegExp(TIME_S));
+      if(s.length>=2&&!/^(?:要求|注意|心率)/.test(s)){
+        const it={custom:true,title:(tm?s.replace(tm[0],'').trim():s)||s,reps:1,dist:0,stroke:'自由泳',kind:'完整配合',target:tm?toSec(tm[1]):0,rest:0,groupRest:0,grKind:'after',note:''};
+        items.push(it);last=it;return;
+      }
+      if(last){last.note=last.note?last.note+' · '+s:s;return}
+      skipped.push(raw.trim());return;
+    }
+    const main=s.split(/要求|注意/)[0];
+    let tail=rest_,target=0,rest=0,groupRest=0,grKind='between',sendoff=0,v;
+    const cut=re=>{const r=tail.match(re);if(r){tail=tail.slice(0,r.index)+' '+tail.slice(r.index+r[0].length);return toSec(r[1])}return null};
+    const gr=tail.match(new RegExp('(组间|组后|组休)\\s*(?:休息|间歇|休|歇)?\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?','i'));
+    if(gr){tail=tail.slice(0,gr.index)+' '+tail.slice(gr.index+gr[0].length);groupRest=toSec(gr[2]);grKind=gr[1]==='组后'?'after':'between'}
+    const so=tail.match(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:包干|出发)','i'))||tail.match(new RegExp('(?:包干|@)\\s*[:]?\\s*'+TIME,'i'));
+    if(so){sendoff=toSec(so[1]);tail=tail.slice(0,so.index)+' '+tail.slice(so.index+so[0].length)}
+    if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:标准?|目标|以?内)','i')))!==null)target=v;
+    else if((v=cut(new RegExp('(?:目标|标准|标)\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?','i')))!==null)target=v;
+    if((v=cut(new RegExp('(?:间歇|休息|间隔|休|歇|停|rest)\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?','i')))!==null)rest=v;
+    else if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:间歇|休息|间隔)','i')))!==null)rest=v;
+    if(!target){const bt=tail.match(new RegExp('(?:^|[\\s，,；;])'+TIME_S+'(?=$|[\\s，,；;])','i'));if(bt){const c=toSec(bt[1]);if(c>=5&&c<=900){target=c;tail=tail.slice(0,bt.index)+' '+tail.slice(bt.index+bt[0].length)}}}
+    if(sendoff>0){if(target>0&&!rest&&sendoff>target)rest=sendoff-target;else if(!target)target=sendoff}
+    if(reps===1&&rest>0&&!groupRest){groupRest=rest;rest=0;grKind='after'}
+    if(/^(?:放松|整理|主项|冲刺)/.test(s))secTag='';
+    let note=cleanNote(tail);if(secTag&&!note.includes(secTag)&&!main.includes(secTag))note=note?(secTag+' · '+note):secTag;
+    const base={reps,dist,stroke:getStroke(main),kind:getKind(main),target,rest,groupRest,grKind,note};
+    for(let k=0;k<inlineSets;k++){const it=clone(base);if(inlineSets>1&&k<inlineSets-1&&!it.groupRest)it.groupRest=120;items.push(it);last=it}
+  });
+  return {items,skipped};
+}
+const shortName=it=>it.custom?(it.reps>1?it.reps+'×':'')+(it.title||'自定义'):(it.reps>1?it.reps+'×':'')+it.dist+' '+it.stroke+it.kind;
+const totalMeters=arr=>(arr||[]).reduce((a,x)=>a+(+x.reps||1)*(+x.dist||0),0);
+
+/* ---------- 6 Pro Scenario Templates ---------- */
+const PRO_TEMPLATES=[
+  {tag:'后程掉速严重',zone:'EN3 乳酸阈',title:'乳酸阈抗掉速专项课',why:'针对 100/200 米后半程明显降速、动作散架，紧贴 CSS 控配速 + 负分段冲刺。',
+   text:'热身：400米自由泳，轻松长划幅\n4×50米自由泳打腿，休15\n10×100米自由泳，1:20标，休15，EN3乳酸阈稳配速，组间2分\n6×50米自由泳，42标，休20，后25米加速负分段，组后1分\n放松：200米蛙泳，放松排酸'},
+  {tag:'打基础阶段',zone:'EN1 基础有氧',title:'有氧底子与技术打磨课',why:'适合刚进长训队或打底期，强化打腿、单双臂高肘抱水与稳定划频。',
+   text:'热身：200米自由泳，找水感\n4×50米自由泳打腿，休15，顶板戴管\n4×50米自由泳单臂撸手，休15，转体高肘\n4×50米自由泳双臂撸手，休15，夹板控划频\n4×200米自由泳，休25，EN1稳定划数\n放松：200米自由泳'},
+  {tag:'起步慢 / 冲不起来',zone:'VO2 最大摄氧',title:'水下腿与速度爆发课',why:'针对前程启动慢、绝对速度偏弱，强化 12 米水下腿 + VO2 最大摄氧冲刺。',
+   text:'热身：300米自由泳\n4×25米蝶泳打腿，休20，要求水下腿过12米\n4×50米自由泳，休20，25冲刺+25放松，组间2分\n8×50米自由泳，38标，休40，VO2全力冲刺，组间2分\n4×25米自由泳，休30，全速冲刺\n放松：300米自由泳'},
+  {tag:'200/400专项耐力',zone:'EN2 有氧耐力',title:'中长距离节奏控速课',why:'针对前半程冲太快导致后程崩盘，练 200 米匀速控表与耐力维持。',
+   text:'热身：400米自由泳\n6×50米自由泳打腿，休15\n4×200米自由泳，2:50标，休25，每50米匀速控表，组间2分\n8×50米自由泳，45标，休15，保持划距\n放松：200米自由泳'},
+  {tag:'混合泳弱项提升',zone:'IM 混合泳',title:'四姿技术与衔接转换课',why:'针对蝶仰蛙自转身衔接卡顿或弱项泳姿，先分解技术再 100 混整合。',
+   text:'热身：200米自由泳\n4×50米蝶泳打腿，休15\n4×50米仰泳单臂撸手，休15\n4×50米蛙泳配合，休15\n4×100米混合泳，1:30标，休25，注重转身衔接\n4×100米自由泳，休15\n放松：200米自由泳'},
+  {tag:'大课次日 / 赛前减量',zone:'恢复',title:'积极恢复与水感保持课',why:'高强度课次日或赛前 2–3 天排酸放松，轻快短冲保持水感。',
+   text:'热身：300米自由泳，长划幅\n4×50米自由泳单臂撸手，休15\n4×50米自由泳双臂撸手，休15\n4×25米自由泳，休30，轻快找节奏\n4×100米自由泳，休20，低心率恢复\n放松：200米仰泳'}
+];
+
+/* ---------- Navigation (3 Native iOS Tabs + 3 Timer Modes) ---------- */
+let curTab='timer',curMode='plan',curPlanSub='today',curLibTab='plans';
+function setTab(t){
+  curTab=t;
+  ['timer','plan','team'].forEach(k=>{$('page-'+k).hidden=k!==t});
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  if(t==='timer')renderRun(true);
+  if(t==='plan')renderPlanPage();
+  if(t==='team')renderTeamPage();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+function setMode(m){
+  curMode=m;
+  ['plan','avg','lap'].forEach(k=>{$('mode-'+k).hidden=k!==m});
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  if(m==='avg')renderAvg(true);
+  if(m==='lap')renderLap(true);
+}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+/* ---------- Plan Timer Engine (Mode A: 跟计划) ---------- */
+let steps=[],si=0,running=false,acc=0,segT0=0,lastCue=null,splits={},splitHist=[],hrEnd=0;
+function buildSteps(){
+  steps=[];
+  plan.forEach((it,i)=>{
+    for(let r=1;r<=it.reps;r++){
+      steps.push({i,rep:r,phase:it.target>0?'swim':'free',dur:it.target>0?it.target:0});
+      if(r<it.reps&&it.rest>0)steps.push({i,rep:r,phase:'rest',dur:it.rest});
+    }
+    if(i<plan.length-1&&it.groupRest>0)steps.push({i,rep:it.reps,phase:'group',kind:it.grKind||'between',dur:it.groupRest});
+  });
+  steps.push({i:plan.length,rep:0,phase:'done',dur:0});
+  if(si>=steps.length)si=0;
+}
+const elapsed=()=>acc+(running?now()-segT0:0);
+function goStep(idx,auto=false){
+  si=Math.max(0,Math.min(steps.length-1,idx));acc=0;segT0=now();lastCue=null;hrEnd=0;
+  const st=steps[si];
+  if(st.phase==='done'){running=false;cueDone();markRecDone()}
+  else if(running){if(st.phase==='swim'||st.phase==='free')cueGo();else beep(920,160,2,80)}
+  renderRun(true);
+}
+let curRecId=null;
+function ensureRec(){
+  if(curRecId||!plan.length)return;
+  const r={id:uid(),at:Date.now(),name:new Date().toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})+' 训练',plan:clone(plan),done:false,splits};
+  lib.records.unshift(r);lib.records=lib.records.slice(0,200);curRecId=r.id;saveLib();
+}
+function markRecDone(){
+  const r=lib.records.find(x=>x.id===curRecId);if(r){r.done=true;r.end=Date.now();saveLib()}
+}
+function renderRun(force){
+  const empty=!plan.length;
+  $('planEmpty').hidden=!empty;$('planActive').hidden=empty;
+  if(empty)return;
+  const st=steps[si]||steps[0],it=plan[st.i],e=elapsed();
+  const phName={swim:'游进 · 倒计时',free:'游进 · 手动',rest:'趟间休息',group:st.kind==='after'?'组后休息':'组间休息',done:'训练完成'}[st.phase]||'准备';
+  $('hero').className='hero ph-'+st.phase+(running?' running':'');
+  $('phaseLbl').textContent=phName;
+  if(st.phase==='done'){
+    $('repLbl').innerHTML='';$('setTitle').textContent='今天训练完成 🎉';
+    $('setMeta').textContent='总计 '+plan.length+' 组 · '+totalMeters(plan)+' 米';
+    $('clock').textContent='✓';$('pbar').style.width='100%';$('dots').innerHTML='';
+    $('nextBar').hidden=true;$('restAdj').hidden=true;$('hrBox').hidden=true;
+    $('btnStart').textContent='从头再来';
+  }else{
+    $('repLbl').innerHTML=it.reps>1?`第 ${st.rep} <small>/ ${it.reps} 趟</small>`:'';
+    $('setTitle').textContent=shortName(it);
+    const meta=[it.target>0?'目标 '+fmtShort(it.target):'手动计时'];
+    if(it.rest>0)meta.push('间歇 '+fmtShort(it.rest));
+    if(it.note)meta.push(it.note);
+    $('setMeta').textContent=meta.join(' · ');
+    if(st.dur>0){
+      const rem=(st.dur*1000-e)/1000;
+      $('clock').textContent=fmt(Math.ceil(rem-1e-6));
+      $('clock').classList.toggle('warn',running&&rem<=5.05&&rem>0);
+      $('pbar').style.width=Math.min(100,e/(st.dur*10))+'%';
+    }else{
+      $('clock').textContent=fmt(Math.floor(e/1000));$('clock').classList.remove('warn');$('pbar').style.width='0%';
+    }
+    $('btnStart').textContent=running?'暂停':(acc>0?'继续':'开始');
+    if(force){
+      const dots=$('dots');dots.innerHTML='';
+      if(it.reps>1)for(let r=1;r<=it.reps;r++){const b=document.createElement('b');if(r<st.rep||(r===st.rep&&st.phase!=='swim'&&st.phase!=='free'))b.className='on';else if(r===st.rep)b.className='cur';dots.appendChild(b)}
+      const nx=steps[si+1];
+      $('nextBar').hidden=false;
+      $('nextTxt').textContent=!nx||nx.phase==='done'?'训练结束':nx.phase==='rest'?'间歇 '+fmtShort(nx.dur):nx.phase==='group'?'组间休息 '+fmtShort(nx.dur):shortName(plan[nx.i])+(plan[nx.i].reps>1?' · 第 '+nx.rep+' 趟':'');
+      $('totLbl').textContent=`${st.i+1}/${plan.length}组 · ${totalMeters(plan)}米`;
+      $('restAdj').hidden=!(st.phase==='rest'||st.phase==='group');
+      $('hrBox').hidden=!(st.phase==='group'&&st.kind!=='after');
+      renderRunList();
+    }
+  }
+  $('btnPrev').disabled=si===0;$('btnNext').disabled=st.phase==='done';
+  $('qSound').classList.toggle('off',!soundOn);$('qSoundTxt').textContent=soundOn?'声音开':'静音';
+  $('qArrive').classList.toggle('active',cfg.arrive||cfg.stagger);
+  $('arriveCard').hidden=!(cfg.arrive||cfg.stagger)||st.phase==='done';
+  if(!$('arriveCard').hidden&&force)renderArrivePads();
+}
+function renderRunList(){
+  const box=$('runList');box.innerHTML='';
+  const curI=(steps[si]||{}).i;
+  plan.forEach((it,idx)=>{
+    const row=document.createElement('div');row.className='irow tap'+(idx===curI?' active-g':'');
+    row.innerHTML=`<span class="gno">${idx+1}</span><div class="ginfo"><b>${shortName(it)}</b><div class="gchips">${it.target?'<i class="t">目标 '+fmtShort(it.target)+'</i>':'<i>手动</i>'}${it.rest?'<i class="r">休 '+fmtShort(it.rest)+'</i>':''}${it.groupRest?'<i class="g">组休 '+fmtShort(it.groupRest)+'</i>':''}${it.note?'<i>'+it.note+'</i>':''}</div></div><button type="button" class="btn sm" data-ed>改</button>`;
+    row.onclick=e=>{if(e.target.closest('[data-ed]')){openEditGrp(idx);return}const f=steps.findIndex(s=>s.i===idx);if(f>=0){goStep(f);toast('已跳到第 '+(idx+1)+' 组')}};
+    box.appendChild(row);
+  });
+}
+function renderArrivePads(){
+  const st=steps[si];if(!st||st.phase==='done')return;
+  const n=cfg.lanes[0].n||3,key=st.i+'-'+st.rep,arr=splits[key]||[];
+  $('arrSub').textContent=`第 ${st.i+1} 组 · 第 ${st.rep} 趟`;
+  const box=$('arrPads');box.innerHTML='';
+  for(let k=0;k<n;k++){
+    const nm=cfg.roster[k]||(k+1)+' 号',t=arr[k],it=plan[st.i];
+    const slow=t!=null&&it.target>0&&t>it.target;
+    const b=document.createElement('button');b.type='button';
+    b.className='pad'+(t!=null?' got'+(slow?' slow':''):(!running?' wait':''));
+    b.innerHTML=`<b>${nm}</b><span>${t!=null?fmtSplit(t):running?'到边':'待出发'}</span><small>${t!=null&&it.target>0?(t>it.target?'+'+fmtSplit(t-it.target):'-'+fmtSplit(it.target-t)):''}</small>`;
+    b.onclick=()=>{
+      if(!running){toast('先点「开始」计时再点到边');return}
+      if(t!=null){toast(nm+' 已记 '+fmtSplit(t)+'，要改点撤销');return}
+      const val=Math.max(.1,Math.round((elapsed()/1000-(cfg.stagger?k*cfg.gapSec:0))*100)/100);
+      if(!splits[key])splits[key]=[];splits[key][k]=val;splitHist.push({key,k});saveLib();
+      renderArrivePads();
+    };
+    box.appendChild(b);
+  }
+}
+
+$('btnStart').onclick=()=>{
+  audio();const st=steps[si];
+  if(st.phase==='done'){curRecId=null;running=true;goStep(0);ensureRec();return}
+  if(running){acc=elapsed();running=false}
+  else{segT0=now();running=true;ensureRec();if(acc===0&&(st.phase==='swim'||st.phase==='free'))cueGo()}
+  renderRun(true);
+};
+$('btnPrev').onclick=()=>{audio();goStep(si-1)};
+$('btnNext').onclick=()=>{audio();goStep(si+1)};
+$('adjMinus').onclick=()=>{const st=steps[si];if(st&&st.dur){st.dur=Math.max(Math.ceil(elapsed()/1000)+1,st.dur-10);renderRun(true)}};
+$('adjPlus').onclick=()=>{const st=steps[si];if(st&&st.dur){st.dur=Math.min(900,st.dur+10);renderRun(true)}};
+$('hrBtn').onclick=()=>{audio();hrEnd=now()+10000;beep(1250,200);toast('开始 10 秒脉搏计数')};
+$('qSound').onclick=()=>{soundOn=!soundOn;audio();renderRun(true);toast(soundOn?'已开启提示音':'已静音')};
+$('qEdit').onclick=()=>{const st=steps[si];if(plan.length)openEditGrp(st.phase==='done'?plan.length-1:st.i)};
+$('qArrive').onclick=()=>{
+  $('swArrive').checked=!!cfg.arrive;$('swStagger').checked=!!cfg.stagger;
+  $('gapVal').textContent=cfg.gapSec+' 秒';$('cntVal').textContent=(cfg.lanes[0].n||3)+' 人';
+  openDlg('arrDlg');
+};
+$('qRestart').onclick=()=>{acc=0;segT0=now();lastCue=null;renderRun(true);toast('本步已重新计时')};
+$('qFs').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.().catch(()=>{})};
+$('arrUndo').onclick=()=>{const u=splitHist.pop();if(!u)return;if(splits[u.key])delete splits[u.key][u.k];renderArrivePads();toast('已撤销')};
+$('arrCopy').onclick=()=>{
+  const lines=Object.keys(splits).map(k=>{const [gi,r]=k.split('-');return `第${+gi+1}组第${r}趟：`+splits[k].map((t,idx)=>t!=null?(cfg.roster[idx]||(idx+1)+'号')+' '+fmtSplit(t):'').filter(Boolean).join('，')});
+  if(!lines.length){toast('还没有到边成绩');return}
+  copyText(lines.join('\n'),'到边成绩已复制');
+};
+
+/* Arrive Sheet Controls */
+$('swArrive').onchange=()=>{cfg.arrive=$('swArrive').checked;saveCfg();renderRun(true)};
+$('swStagger').onchange=()=>{cfg.stagger=$('swStagger').checked;saveCfg();renderRun(true)};
+$('gapM').onclick=()=>{cfg.gapSec=Math.max(0,cfg.gapSec-1);$('gapVal').textContent=cfg.gapSec+' 秒';saveCfg()};
+$('gapP').onclick=()=>{cfg.gapSec=Math.min(60,cfg.gapSec+1);$('gapVal').textContent=cfg.gapSec+' 秒';saveCfg()};
+$('cntM').onclick=()=>{cfg.lanes[0].n=Math.max(1,(cfg.lanes[0].n||3)-1);$('cntVal').textContent=cfg.lanes[0].n+' 人';saveCfg();renderRun(true)};
+$('cntP').onclick=()=>{cfg.lanes[0].n=Math.min(12,(cfg.lanes[0].n||3)+1);$('cntVal').textContent=cfg.lanes[0].n+' 人';saveCfg();renderRun(true)};
+$('arrEditRoster').onclick=()=>{closeDlg('arrDlg');openRosterDlg()};
+
+/* ---------- Mode B: 分组掐表 (with Auto-Rest Countdown) ---------- */
+let avgS=null,avgT0=0,avgFrozen=0,avgRestEnd=0,avgRestNext='',avgRestCue=null,avgData={},avgHist=[];
+function renderAvg(force){
+  $('avgSetupBox').hidden=!!avgS;$('avgLiveBox').hidden=!avgS;
+  if(!avgS){
+    if(force){
+      const box=$('avgSetupList');box.innerHTML='';
+      const addStp=(label,sub,get,set,lo,hi,inc,fmtv)=>{
+        const r=document.createElement('div');r.className='irow';
+        r.innerHTML=`<div><b>${label}</b><div style="font-size:12px;color:var(--fg2)">${sub}</div></div><div class="stp"><button type="button">−</button><output></output><button type="button">+</button></div>`;
+        const [m,p]=r.querySelectorAll('button'),o=r.querySelector('output');
+        const show=()=>{o.textContent=fmtv?fmtv(get()):get();m.disabled=get()<=lo;p.disabled=get()>=hi};
+        m.onclick=()=>{set(Math.max(lo,get()-inc));show()};p.onclick=()=>{set(Math.min(hi,get()+inc));show()};
+        show();box.appendChild(r);
+      };
+      addStp('组数','每组游完自动算每人平均',()=>tb.sets,v=>{tb.sets=v;saveTb()},1,20,1,v=>v+' 组');
+      addStp('每组趟数','例：4×50米填 4',()=>tb.reps,v=>{tb.reps=v;saveTb()},1,20,1,v=>v+' 趟');
+      addStp('每趟距离','用于标注与 CSS 配速对比',()=>tb.dist,v=>{tb.dist=v;saveTb()},25,400,25,v=>v+' 米');
+      addStp('队员人数','池边同道人数',()=>cfg.lanes[0].n||3,v=>{cfg.lanes[0].n=v;saveCfg()},1,12,1,v=>v+' 人');
+      addStp('出发间隔','0 = 一起出发；>0 = 每隔几秒出发一人',()=>cfg.gapSec,v=>{cfg.gapSec=v;saveCfg()},0,30,1,v=>v+' 秒');
+      addStp('每趟间歇（自动发令）','0 = 手动点出发；设秒数则到边后自动倒计时发令',()=>tb.repRest,v=>{tb.repRest=v;saveTb()},0,300,5,v=>v?v+' 秒':'手动');
+      addStp('组间休息（自动发令）','0 = 手动点下一组；设秒数则本组结束自动倒计时',()=>tb.setRest,v=>{tb.setRest=v;saveTb()},0,600,15,v=>v?fmtShort(v):'手动');
+    }
+    return;
+  }
+  const s=avgS,swim=s.phase==='swim',rest=s.phase==='rest',done=s.phase==='done';
+  $('avgHero').className='hero'+(swim?' running':rest?' ph-rest':done?' ph-done':'');
+  $('avgPhaseLbl').textContent=swim?'游进计时':rest?(avgRestNext==='set'?'组间自动休息':'趟间自动休息'):done?'测速完成':'待出发';
+  $('avgPosLbl').innerHTML=`第 ${s.set+1}/${s.sets} 组 <small>· 第 ${s.rep}/${s.reps} 趟</small>`;
+  $('avgClock').textContent=rest?fmt(Math.max(0,Math.ceil((avgRestEnd-now())/1000))):fmtTenth(swim?now()-avgT0:avgFrozen);
+  $('avgMsg').textContent=swim?'队员到边即点下方名字卡片，全员到边自动停表':rest?'倒计时归零自动响哨出发（点上方按钮可提前出发）':done?'全部完成，可复制成绩':'点上方按钮发令出发';
+  $('avgMainBtn').textContent=done?'保存并结束':rest?(avgRestNext==='set'?`立即开始第 ${s.set+2} 组`:`立即出发 · 第 ${s.rep+1} 趟`):swim?'全部到边 / 下一趟':`出发 · 第 ${s.rep} 趟`;
+  $('avgGapLbl').textContent=cfg.gapSec>0?`间隔 ${cfg.gapSec}秒`:'一起出发';
+  if(force){
+    const n=cfg.lanes[0].n||3,key=s.set+'-'+s.rep,arr=avgData[key]||[];
+    const pads=$('avgPads');pads.innerHTML='';
+    for(let k=0;k<n;k++){
+      const nm=cfg.roster[k]||(k+1)+' 号',t=arr[k],prev=s.set>0?avgOfSet(s.set-1,k):null;
+      const slow=t!=null&&prev!=null&&t>prev;
+      const b=document.createElement('button');b.type='button';
+      b.className='pad'+(t!=null?' got'+(slow?' slow':''):(!swim?' wait':''));
+      b.innerHTML=`<b>${nm}</b><span>${t!=null?fmtSplit(t):swim?'到边':'待出发'}</span><small>${prev!=null?'上组 '+fmtSplit(prev):''}</small>`;
+      b.onclick=()=>{
+        if(!swim){toast('先点「出发」再点到边');return}
+        if(t!=null){toast(nm+' 已记 '+fmtSplit(t));return}
+        const val=Math.max(.1,Math.round(((now()-avgT0)/1000-k*cfg.gapSec)*100)/100);
+        if(!avgData[key])avgData[key]=[];avgData[key][k]=val;avgHist.push({key,k});
+        const allIn=Array.from({length:n},(_,idx)=>avgData[key][idx]!=null).every(Boolean);
+        if(allIn){avgFrozen=now()-avgT0;avgAfterRep()}
+        renderAvg(true);
+      };
+      pads.appendChild(b);
+    }
+    renderAvgTbl();
+  }
+}
+function avgOfSet(st,k){let sum=0,c=0;for(let r=1;r<=avgS.reps;r++){const t=(avgData[st+'-'+r]||[])[k];if(t!=null){sum+=t;c++}}return c?sum/c:null}
+function avgAfterRep(){
+  const s=avgS;beep(920,150,2,80);
+  if(s.rep<s.reps){
+    if(tb.repRest>0){s.phase='rest';avgRestNext='rep';avgRestEnd=now()+tb.repRest*1000;avgRestCue=null}
+    else{s.rep++;s.phase='idle'}
+  }else if(s.set<s.sets-1){
+    if(tb.setRest>0){s.phase='rest';avgRestNext='set';avgRestEnd=now()+tb.setRest*1000;avgRestCue=null}
+    else{s.set++;s.rep=1;s.phase='idle'}
+  }else{s.phase='done';cueDone()}
+}
+function avgGo(){avgS.phase='swim';avgT0=now();avgFrozen=0;cueGo();renderAvg(true)}
+function renderAvgTbl(){
+  const n=cfg.lanes[0].n||3,s=avgS;
+  let html='<table class="itbl"><thead><tr><th>队员</th>';
+  for(let st=0;st<=s.set;st++)html+=`<th>第${st+1}组</th>`;
+  html+='</tr></thead><tbody>';
+  for(let k=0;k<n;k++){
+    html+=`<tr><td><b>${cfg.roster[k]||(k+1)+'号'}</b></td>`;
+    for(let st=0;st<=s.set;st++){const a=avgOfSet(st,k);html+=`<td>${a!=null?'<b>'+fmtSplit(a)+'</b>':'—'}</td>`}
+    html+='</tr>';
+  }
+  $('avgTbl').innerHTML=html+'</tbody></table>';
+}
+$('avgStartBtn').onclick=()=>{audio();avgS={sets:tb.sets,reps:tb.reps,dist:tb.dist,set:0,rep:1,phase:'idle'};avgData={};avgHist=[];avgFrozen=0;renderAvg(true)};
+$('avgMainBtn').onclick=()=>{
+  audio();if(!avgS)return;
+  if(avgS.phase==='done'){avgS=null;renderAvg(true);toast('分组测速已结束');return}
+  if(avgS.phase==='rest'){if(avgRestNext==='set'){avgS.set++;avgS.rep=1}else avgS.rep++;avgGo();return}
+  if(avgS.phase==='swim'){avgFrozen=now()-avgT0;avgAfterRep();renderAvg(true);return}
+  avgGo();
+};
+$('avgStopBtn').onclick=()=>{if(!avgS)return;avgS.phase='idle';renderAvg(true);toast('已停表')};
+$('avgRedoBtn').onclick=()=>{if(!avgS)return;delete avgData[avgS.set+'-'+avgS.rep];avgS.phase='idle';avgFrozen=0;renderAvg(true);toast('本趟已清空')};
+$('avgUndoBtn').onclick=()=>{const u=avgHist.pop();if(!u)return;if(avgData[u.key])delete avgData[u.key][u.k];renderAvg(true);toast('已撤销')};
+$('avgEndBtn').onclick=()=>{avgS=null;renderAvg(true);toast('已结束测速')};
+$('avgCopyBtn').onclick=()=>{
+  if(!avgS)return;const n=cfg.lanes[0].n||3,lines=[`分组测速 ${avgS.sets}×${avgS.reps}×${avgS.dist}米`];
+  for(let k=0;k<n;k++){const row=[];for(let st=0;st<=avgS.set;st++){const a=avgOfSet(st,k);if(a!=null)row.push(`第${st+1}组 ${fmtSplit(a)}`)}if(row.length)lines.push((cfg.roster[k]||(k+1)+'号')+'：'+row.join(' · '))}
+  copyText(lines.join('\n'),'分组平均成绩已复制');
+};
+
+/* ---------- Mode C: 单表 (Apple Clock Stopwatch) ---------- */
+const lap=tb.lap;let lapSeg=now();
+if(lap.run){lap.acc=Math.max(0,Date.now()-lap.wall);lapSeg=now()}
+const lapE=()=>lap.acc+(lap.run?now()-lapSeg:0);
+function renderLap(force){
+  if(curTab!=='timer'||curMode!=='lap')return;
+  const e=lapE(),prev=lap.laps.length?lap.laps[lap.laps.length-1]:0;
+  $('lapClock').textContent=fmtCs(e);
+  $('lapCur').textContent=lap.laps.length?`第 ${lap.laps.length+1} 段  ${fmtCs(e-prev)}`:'\u00a0';
+  if(force){
+    $('lapGoBtn').textContent=lap.run?'暂停':lap.acc>0?'继续':'开始';
+    $('lapGoBtn').style.background=lap.run?'var(--orange)':'var(--blue)';
+    $('lapMarkBtn').textContent=lap.run?'分段':'复位';
+    $('lapMarkBtn').disabled=!lap.run&&!(lap.acc>0||lap.laps.length);
+    const box=$('lapTbl');
+    if(!lap.laps.length){box.innerHTML='<p style="margin:0;color:var(--fg2);font-size:13.5px">点「开始」计时，每游完一段点「分段」。</p>';return}
+    const segs=lap.laps.map((t,i)=>t-(i?lap.laps[i-1]:0)),mn=Math.min(...segs),mx=Math.max(...segs);
+    let h='<table class="itbl"><thead><tr><th>段数</th><th>分段</th><th>累计</th></tr></thead><tbody>';
+    for(let i=segs.length-1;i>=0;i--){
+      const cls=segs.length>1&&mn!==mx?(segs[i]===mn?'best':segs[i]===mx?'worst':''):'';
+      h+=`<tr class="${cls}"><td>第 ${i+1} 段${cls==='best'?' · 最快':cls==='worst'?' · 最慢':''}</td><td><b>${fmtCs(segs[i])}</b></td><td>${fmtCs(lap.laps[i])}</td></tr>`;
+    }
+    box.innerHTML=h+'</tbody></table>';
+  }
+}
+$('lapGoBtn').onclick=()=>{audio();if(lap.run){lap.acc=lapE();lap.run=false}else{lapSeg=now();lap.wall=Date.now()-lap.acc;lap.run=true}saveTb();renderLap(true)};
+$('lapMarkBtn').onclick=()=>{if(lap.run){lap.laps.push(Math.round(lapE()));saveTb();renderLap(true)}else{lap.acc=0;lap.laps=[];saveTb();renderLap(true)}};
+$('lapCopyBtn').onclick=()=>{if(!lap.laps.length){toast('还没有分段记录');return}copyText(lap.laps.map((t,i)=>`第${i+1}段 ${fmtCs(t-(i?lap.laps[i-1]:0))}（累计 ${fmtCs(t)}）`).join('\n'),'分段记录已复制')};
+
+/* ---------- Tab 2: 课表 & Templates & Library ---------- */
+function renderPlanPage(){
+  const m=totalMeters(plan);
+  $('planStatLbl').textContent=`${plan.length} 组 · ${m} 米`;
+  $('planBarMeta').textContent=`${plan.length} 组 · ${m} 米`;
+  $('planSub-today').hidden=curPlanSub!=='today';
+  $('planSub-lib').hidden=curPlanSub!=='lib';
+  $('tLib').classList.toggle('on',curPlanSub==='lib');
+  if(curPlanSub==='today'){
+    const box=$('planList');box.innerHTML='';
+    if(!plan.length){
+      box.innerHTML='<div style="padding:26px 16px;text-align:center;color:var(--fg2)">今日课表为空，点上方「语音/文字速录」或「按短板选课」快速开始</div>';
+      return;
+    }
+    plan.forEach((it,idx)=>{
+      const r=document.createElement('button');r.type='button';r.className='irow tap';
+      r.innerHTML=`<span class="gno">${idx+1}</span><div class="ginfo"><b>${shortName(it)}</b><div class="gchips">${it.target?'<i class="t">目标 '+fmtShort(it.target)+'</i>':'<i>手动</i>'}${it.rest?'<i class="r">休 '+fmtShort(it.rest)+'</i>':''}${it.groupRest?'<i class="g">组休 '+fmtShort(it.groupRest)+'</i>':''}${it.note?'<i>'+it.note+'</i>':''}</div></div><span class="gact">›</span>`;
+      r.onclick=()=>openEditGrp(idx);
+      box.appendChild(r);
+    });
+  }else renderLibView();
+}
+function renderLibView(){
+  $('ltPlans').textContent=`常用课表 (${lib.plans.length})`;
+  $('ltRecs').textContent=`训练记录 (${lib.records.length})`;
+  const q=($('libSearch').value||'').trim().toLowerCase();
+  const arr=curLibTab==='plans'?lib.plans:lib.records;
+  const rows=arr.filter(x=>!q||(x.name+' '+JSON.stringify(x.plan)).toLowerCase().includes(q));
+  const box=$('libCards');box.innerHTML='';
+  if(!rows.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--fg2)">暂无记录</div>';return}
+  rows.forEach(e=>{
+    const el=document.createElement('div');el.className='card';
+    el.innerHTML=`<div class="card-title"><span>${e.name}</span><small>${(e.plan||[]).length} 组 · ${totalMeters(e.plan)} 米</small></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm primary" data-go>载入并开练</button><button type="button" class="btn sm danger" data-del>删除</button></div>`;
+    el.querySelector('[data-go]').onclick=()=>{
+      plan=clone(e.plan);curRecId=null;running=false;buildSteps();si=0;acc=0;savePlan();
+      setTab('timer');setMode('plan');toast('已载入「'+e.name+'」，点开始即可开练',{label:'去微调',fn:()=>{curPlanSub='today';setTab('plan')}});
+    };
+    el.querySelector('[data-del]').onclick=()=>{
+      const list=curLibTab==='plans'?lib.plans:lib.records;
+      const i=list.findIndex(x=>x.id===e.id);if(i>=0){list.splice(i,1);saveLib();renderLibView();toast('已删除')}
+    };
+    box.appendChild(el);
+  });
+}
+$('tVoice').onclick=()=>{openDlg('voiceDlg');setTimeout(()=>$('bulkTxt').focus(),80)};
+$('tTpl').onclick=openTplSheet;
+$('tLib').onclick=()=>{curPlanSub=curPlanSub==='lib'?'today':'lib';renderPlanPage()};
+$('emptyTplBtn').onclick=openTplSheet;
+$('emptyVoiceBtn').onclick=()=>{openDlg('voiceDlg');setTimeout(()=>$('bulkTxt').focus(),80)};
+$('emptyLibBtn').onclick=()=>{curPlanSub='lib';setTab('plan')};
+$('addGrpBtn').onclick=()=>{plan.push({reps:4,dist:50,stroke:'自由泳',kind:'完整配合',target:55,rest:20,groupRest:0,grKind:'between',note:''});buildSteps();savePlan();renderPlanPage();openEditGrp(plan.length-1)};
+$('clearGrpBtn').onclick=()=>{if(!plan.length)return;const snap=clone(plan);plan=[];buildSteps();si=0;acc=0;running=false;savePlan();renderPlanPage();toast('已清空课表',{label:'撤销',fn:()=>{plan=snap;buildSteps();savePlan();renderPlanPage()}})};
+$('savePlanBtn').onclick=()=>{
+  if(!plan.length){toast('请先添加训练组');return}
+  const nm=prompt('给这份常用课表起个名字：',new Date().toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})+' 课表 · '+totalMeters(plan)+'米');
+  if(!nm)return;lib.plans.unshift({id:uid(),name:nm.trim(),plan:clone(plan),created:Date.now()});saveLib();toast('已存到「常用课表」');
+};
+$('goTimerBtn').onclick=()=>{setTab('timer');setMode('plan')};
+document.querySelectorAll('#libSeg button').forEach(b=>b.onclick=()=>{curLibTab=b.dataset.lt;document.querySelectorAll('#libSeg button').forEach(x=>x.classList.toggle('on',x===b));renderLibView()});
+$('libSearch').oninput=renderLibView;
+
+/* Voice / Paste Sheet Handlers */
+$('fillExBtn').onclick=()=>{$('bulkTxt').value='热身：400米自由泳，轻松游\n4×50米自由泳打腿，休15\n三组8个50自由泳，55标，25间歇\n放松：200米蛙泳'};
+function runParse(append){
+  const {items,skipped}=parsePlan($('bulkTxt').value);
+  if(!items.length){$('parseMsg').style.color='var(--red)';$('parseMsg').textContent='没识别出训练组，写上距离如「8×50自 55标 25休」即可';return}
+  if(append)plan.push(...items);else{plan=items;si=0;acc=0;running=false;curRecId=null}
+  buildSteps();savePlan();closeDlg('voiceDlg');setTab('timer');setMode('plan');
+  toast(`已识别 ${items.length} 组 · ${totalMeters(plan)} 米`+(skipped.length?`（${skipped.length} 行未识别）`:''),{label:'去微调',fn:()=>{curPlanSub='today';setTab('plan')}});
+}
+$('parseGoBtn').onclick=()=>runParse(false);
+$('parseAddBtn').onclick=()=>runParse(true);
+
+/* Templates Sheet */
+function openTplSheet(){
+  const box=$('tplBody');box.innerHTML='';
+  PRO_TEMPLATES.forEach(t=>{
+    const parsed=parsePlan(t.text).items,m=totalMeters(parsed);
+    const el=document.createElement('div');el.className='tpl';
+    el.innerHTML=`<div class="tpl-top"><span class="tpl-tag">${t.tag} · ${t.zone}</span><span style="font-size:12px;color:var(--fg2)">${parsed.length} 组 · ${m} 米</span></div>
+      <h3>${t.title}</h3><p>${t.why}</p>
+      <ol>${parsed.slice(0,4).map(x=>`<li>${shortName(x)}${x.target?' · 目标 '+fmtShort(x.target):''}${x.rest?' · 休 '+fmtShort(x.rest):''}</li>`).join('')}</ol>
+      <div style="display:flex;justify-content:flex-end;margin-top:4px"><button type="button" class="btn sm primary">载入并开练</button></div>`;
+    el.querySelector('button').onclick=()=>{
+      plan=clone(parsed);si=0;acc=0;running=false;curRecId=null;buildSteps();savePlan();
+      closeDlg('tplDlg');setTab('timer');setMode('plan');
+      toast('已载入「'+t.title+'」，点开始即可开练',{label:'去微调',fn:()=>{curPlanSub='today';setTab('plan')}});
+    };
+    box.appendChild(el);
+  });
+  openDlg('tplDlg');
+}
+
+/* Single Group Editor Sheet */
+let editIdx=0;
+function openEditGrp(idx){
+  editIdx=idx;const it=plan[idx];if(!it)return;
+  $('editTitle').textContent=`调整第 ${idx+1} 组`;
+  const b=$('editBody');b.innerHTML='';
+  const g1=document.createElement('div');g1.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+  g1.innerHTML=`<label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">趟数<input type="number" id="edReps" min="1" max="50" value="${it.reps}"></label>
+    <label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">距离（米）<input type="number" id="edDist" min="0" max="3000" step="25" value="${it.dist}"></label>
+    <label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">泳姿<select id="edStroke">${STROKES.map(s=>`<option ${s===it.stroke?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">动作<select id="edKind">${KINDS.map(k=>`<option ${k===it.kind?'selected':''}>${k}</option>`).join('')}</select></label>`;
+  b.appendChild(g1);
+  const g2=document.createElement('div');g2.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+  g2.innerHTML=`<label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">目标（秒，0手动）<input type="number" id="edTgt" min="0" max="900" value="${it.target||0}"></label>
+    <label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">趟间歇（秒）<input type="number" id="edRest" min="0" max="600" value="${it.rest||0}"></label>
+    <label style="display:grid;gap:4px;font-size:12px;color:var(--fg2)">组间休（秒）<input type="number" id="edGR" min="0" max="600" value="${it.groupRest||0}"></label>`;
+  b.appendChild(g2);
+  const note=document.createElement('input');note.type='text';note.placeholder='备注（如：顶8字板、心率30以下）';note.value=it.note||'';
+  b.appendChild(note);
+  const sync=()=>{
+    it.reps=Math.max(1,+$('edReps').value||1);it.dist=Math.max(0,+$('edDist').value||0);
+    it.stroke=$('edStroke').value;it.kind=$('edKind').value;
+    it.target=Math.max(0,+$('edTgt').value||0);it.rest=Math.max(0,+$('edRest').value||0);
+    it.groupRest=Math.max(0,+$('edGR').value||0);it.note=note.value.trim();
+    buildSteps();savePlan();renderRun(true);renderPlanPage();
+  };
+  b.querySelectorAll('input,select').forEach(x=>x.onchange=sync);
+  openDlg('editDlg');
+}
+$('editDelBtn').onclick=()=>{plan.splice(editIdx,1);buildSteps();savePlan();closeDlg('editDlg');renderRun(true);renderPlanPage();toast('已删除该组')};
+
+/* ---------- Tab 3: 队员 & CSS 5-Zone Pace ---------- */
+const CSS_ZONES={
+  EN1:{name:'EN1 有氧',off:8,rest:10,tip:'基础有氧：低强度长距离打底，短休息。'},
+  EN2:{name:'EN2 耐力',off:4,rest:15,tip:'有氧耐力 / 混氧过渡：中高强度匀速控制。'},
+  EN3:{name:'EN3 乳酸阈',off:0,rest:15,tip:'乳酸阈（紧贴 CSS）：能维持 20–40 分钟的最高稳定速度。'},
+  VO2:{name:'VO2 摄氧',off:-3,rest:0,tip:'最大摄氧量：快于 CSS 的高强度刺激（休息 0 = 游休 1:1）。'},
+  REC:{name:'恢复',off:15,rest:10,tip:'恢复游：放松、技术、积极排酸。'}
+};
+if(!CSS_ZONES[tb.css.zone])tb.css.zone='EN3';
+function parseSwim(v){
+  v=String(v||'').trim().replace(/[″”"秒]/g,'.').replace(/[′’'分：]/g,':').replace(/\.$/,'');
+  if(!v)return null;
+  let m=v.match(/^(\d+):(\d{1,2})(?:\.(\d{1,2}))?$/);if(m)return +m[1]*60+ +m[2]+(m[3]?+('0.'+m[3]):0);
+  m=v.match(/^(\d+)(?:\.(\d{1,2}))?$/);return m?+m[1]+(m[2]?+('0.'+m[2]):0):NaN;
+}
+function cssPace(nm){
+  const a=tb.css.res[nm];if(!a||!a.length)return null;
+  const r=a[a.length-1];if(!(r.t1>r.t2&&r.d1>r.d2))return null;
+  return Math.round(100/((r.d1-r.d2)/(r.t1-r.t2))*100)/100;
+}
+let cssDraft={};
+function renderTeamPage(){
+  $('teamCntLbl').textContent=cfg.roster.length+' 人';
+  const ch=$('rosterChips');
+  ch.innerHTML=cfg.roster.length?cfg.roster.map(n=>`<span class="rchip">${n}</span>`).join(''):'<span style="font-size:13px;color:var(--fg2)">还没有队员，点右上角「批量编辑名单」粘贴名字即可。</span>';
+  const [d1,d2]=tb.css.pair;
+  document.querySelectorAll('#cssPairSeg button').forEach(b=>b.classList.toggle('on',b.dataset.pair===d1+','+d2));
+  const inBox=$('cssInTbl');
+  if(!cfg.roster.length){inBox.innerHTML='<p style="margin:0;color:var(--fg2);font-size:13px">先在上方添加队员名单，再录入测试成绩。</p>'}
+  else{
+    let h=`<table class="itbl"><thead><tr><th>队员</th><th>${d1}米</th><th>${d2}米</th><th>CSS/100m</th></tr></thead><tbody>`;
+    cfg.roster.forEach(nm=>{
+      const p=cssPace(nm),dr=cssDraft[nm]||{a:'',b:''};
+      h+=`<tr><td><b>${nm}</b></td><td><input type="text" data-cn="${nm}" data-f="a" value="${dr.a}" placeholder="如 5:20" style="width:82px;padding:6px 8px;text-align:right"></td><td><input type="text" data-cn="${nm}" data-f="b" value="${dr.b}" placeholder="如 2:30" style="width:82px;padding:6px 8px;text-align:right"></td><td><b>${p?fmtSplit(p):'—'}</b></td></tr>`;
+    });
+    inBox.innerHTML=h+'</tbody></table>';
+    inBox.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const n=inp.dataset.cn;(cssDraft[n]||(cssDraft[n]={a:'',b:''}))[inp.dataset.f]=inp.value});
+  }
+  const zs=$('cssZoneSeg');zs.innerHTML='';
+  Object.keys(CSS_ZONES).forEach(z=>{
+    const b=document.createElement('button');b.type='button';b.textContent=CSS_ZONES[z].name;b.className=tb.css.zone===z?'on':'';
+    b.onclick=()=>{tb.css.zone=z;saveTb();renderTeamPage()};zs.appendChild(b);
+  });
+  const z=tb.css.zone,off=tb.css.off[z]!=null?tb.css.off[z]:CSS_ZONES[z].off,rest=tb.css.rest[z]!=null?tb.css.rest[z]:CSS_ZONES[z].rest;
+  $('cssDistSel').value=tb.css.dist;$('cssOffInp').value=off;$('cssRestInp').value=rest;
+  $('cssTip').textContent=CSS_ZONES[z].tip;
+  const rows=cfg.roster.filter(n=>cssPace(n)!=null);
+  const out=$('cssOutTbl');
+  if(!rows.length){out.innerHTML='<p style="margin:0;color:var(--fg2);font-size:13px">保存上方测试成绩后，这里自动算出每名队员的目标时间与包干出发间隔。</p>';return}
+  let oh=`<table class="itbl"><thead><tr><th>队员</th><th>${tb.css.dist}米目标</th><th>建议包干</th></tr></thead><tbody>`;
+  rows.forEach(nm=>{
+    const p=cssPace(nm),tg=Math.round((p+off)*tb.css.dist)/100,so=Math.ceil((tg+(rest>0?rest:tg))/5)*5;
+    oh+=`<tr><td><b>${nm}</b></td><td><b>${fmtSplit(tg)}</b></td><td>${fmtShort(so)}</td></tr>`;
+  });
+  out.innerHTML=oh+'</tbody></table>';
+}
+document.querySelectorAll('#cssPairSeg button').forEach(b=>b.onclick=()=>{tb.css.pair=b.dataset.pair.split(',').map(Number);saveTb();renderTeamPage()});
+$('cssDistSel').onchange=()=>{tb.css.dist=+$('cssDistSel').value;saveTb();renderTeamPage()};
+$('cssOffInp').onchange=()=>{tb.css.off[tb.css.zone]=Math.round(+$('cssOffInp').value||0);saveTb();renderTeamPage()};
+$('cssRestInp').onchange=()=>{tb.css.rest[tb.css.zone]=Math.max(0,Math.round(+$('cssRestInp').value||0));saveTb();renderTeamPage()};
+$('cssSaveBtn').onclick=()=>{
+  const [d1,d2]=tb.css.pair;let ok=0;
+  Object.keys(cssDraft).forEach(nm=>{
+    const a=parseSwim(cssDraft[nm].a),b=parseSwim(cssDraft[nm].b);
+    if(a>0&&b>0&&a>b){(tb.css.res[nm]||(tb.css.res[nm]=[])).push({at:Date.now(),d1,t1:a,d2,t2:b});ok++;delete cssDraft[nm]}
+  });
+  saveTb();renderTeamPage();toast(ok?`已保存 ${ok} 人的 CSS 测试结果`:'请填完整同一人的两个距离成绩');
+};
+$('cssCopyBtn').onclick=()=>{
+  const z=tb.css.zone,off=tb.css.off[z]!=null?tb.css.off[z]:CSS_ZONES[z].off,rest=tb.css.rest[z]!=null?tb.css.rest[z]:CSS_ZONES[z].rest;
+  const rows=cfg.roster.filter(n=>cssPace(n)!=null);if(!rows.length){toast('还没有测试结果');return}
+  copyText([`个人配速表 · ${CSS_ZONES[z].name} · ${tb.css.dist}米`,...rows.map(nm=>{const tg=Math.round((cssPace(nm)+off)*tb.css.dist)/100,so=Math.ceil((tg+(rest>0?rest:tg))/5)*5;return `${nm}：目标 ${fmtSplit(tg)}，${fmtShort(so)} 包干`})].join('\n'),'配速表已复制');
+};
+
+/* Roster Sheet */
+function openRosterDlg(){$('rosterTxt').value=cfg.roster.join('\n');$('rosterCnt').textContent=cfg.roster.length+' 人';openDlg('rosterDlg')}
+$('editRosterBtn').onclick=openRosterDlg;
+$('rosterTxt').oninput=()=>{$('rosterCnt').textContent=$('rosterTxt').value.split(/[\s,，、。;；]+/).filter(Boolean).length+' 人'};
+$('rosterSaveBtn').onclick=()=>{cfg.roster=[...new Set($('rosterTxt').value.split(/[\s,，、。;；]+/).filter(Boolean))];saveCfg();closeDlg('rosterDlg');renderTeamPage();toast(`已保存 ${cfg.roster.length} 名队员`)};
+
+/* Backup Export / Import */
+$('bkExpBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify({v:3,plan,lib,cfg,tb},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='swim-timer-backup.json';a.click();toast('已导出备份文件');
+};
+$('bkImpBtn').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{const d=JSON.parse(t);if(d.plan)plan=d.plan;if(d.lib)lib=d.lib;if(d.cfg)Object.assign(cfg,d.cfg);savePlan();saveLib();saveCfg();buildSteps();renderPlanPage();toast('备份已导入')}).catch(()=>toast('备份文件格式有误'));
+};
+
+/* ---------- Master 100ms Tick Loop ---------- */
+setInterval(()=>{
+  if(running&&steps[si]){
+    const st=steps[si],e=elapsed();
+    if(st.dur>0){
+      const rem=Math.ceil((st.dur*1000-e)/1000);
+      if(rem>=1&&rem<=5&&rem!==lastCue){lastCue=rem;cueCount(rem)}
+      if(e>=st.dur*1000){goStep(si+1,true);return}
+    }
+    if(curTab==='timer'&&curMode==='plan')renderRun(false);
+  }
+  if(hrEnd>0){
+    const r=Math.ceil((hrEnd-now())/1000);
+    if(r<=0){hrEnd=0;$('hrNum').textContent='停';beep(1320,300)}
+    else $('hrNum').textContent=r;
+  }
+  if(avgS){
+    if(avgS.phase==='rest'){
+      const remMs=avgRestEnd-now(),remS=Math.ceil(remMs/1000);
+      if(remS>=1&&remS<=5&&remS!==avgRestCue){avgRestCue=remS;cueCount(remS)}
+      if(remMs<=0){if(avgRestNext==='set'){avgS.set++;avgS.rep=1}else avgS.rep++;avgGo();return}
+    }
+    if(curTab==='timer'&&curMode==='avg')renderAvg(false);
+  }
+  if(lap.run&&curTab==='timer'&&curMode==='lap')renderLap(false);
+},100);
+
+/* ---------- PRO License Gate + Auto Cloud Sync ---------- */
+(function(){
+  if(!LIC_MODE)return;
+  const K='swim-license-v1',DK='swim-device-id-v1',LK='swim-last-code-v1';
+  const apiBase=location.pathname.replace(/\/(v3(\/|\.html)?|index\.html)?$/,'')+'/api';
+  const gate=$('licGate'),inp=$('licInput'),err=$('licErr'),btn=$('licBtn');
+  const devId=()=>{let id='';try{id=localStorage.getItem(DK)||''}catch(e){}if(!id){id='dev-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem(DK,id)}catch(e){}}return id};
+  const devName=()=>/iPhone/i.test(navigator.userAgent)?'iPhone':/iPad/i.test(navigator.userAgent)?'iPad':/Mac/i.test(navigator.userAgent)?'Mac 电脑':'设备';
+  const loadLic=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};
+  const saveLic=d=>{try{if(d)localStorage.setItem(K,JSON.stringify(d));else localStorage.removeItem(K)}catch(e){}};
+  const expired=d=>!!(d&&d.expires_at&&Date.now()>Date.parse(d.expires_at));
+  let syncT=0;
+  function syncNow(){
+    const c=loadLic();if(!c||!c.code||expired(c)||navigator.onLine===false)return;
+    fetch(apiBase+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c.code,device_id:devId(),device_name:devName(),current_plan:plan,saved_plans:lib.plans,records:lib.records.slice(0,50)})}).catch(()=>{});
+  }
+  window.__swimSyncSoon=()=>{clearTimeout(syncT);syncT=setTimeout(syncNow,1500)};
+  window.addEventListener('online',()=>setTimeout(syncNow,400));
+  function unlock(d){
+    gate.hidden=true;saveLic(d);$('licSwBtn').hidden=false;
+    $('licInfoLine').textContent=`PRO 已授权：${d.label||'正式用户'}（${d.code}）· ${d.expires_at?'有效期至 '+d.expires_at.slice(0,10):'永久有效'}`;
+    setTimeout(syncNow,400);
+  }
+  inp.oninput=()=>{const raw=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(raw.startsWith('YS')&&raw.length>2)inp.value='YS-'+raw.slice(2,6)+(raw.slice(6,10)?'-'+raw.slice(6,10):'');err.textContent=''};
+  async function goAct(){
+    const code=inp.value.trim().toUpperCase();if(code.length<6){err.textContent='请输入完整激活码';return}
+    btn.disabled=true;btn.textContent='验证中…';
+    try{
+      const r=await fetch(apiBase+'/activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,device_id:devId(),device_name:devName()})});
+      const d=await r.json();
+      if(d.valid){
+        const prev=localStorage.getItem(LK)||'';
+        if(prev!==d.code){[PKEY,'swim-plan-text-v3',LKEY,CKEY,'swim-session-v1',TBKEY].forEach(k=>localStorage.removeItem(k));localStorage.setItem(LK,d.code);saveLic(d);location.reload();return}
+        unlock(d);toast('激活成功');
+      }else err.textContent=d.message||'激活码无效';
+    }catch(e){err.textContent='网络连接失败'}finally{btn.disabled=false;btn.textContent='立即激活'}
+  }
+  btn.onclick=goAct;inp.onkeydown=e=>{if(e.key==='Enter')goAct()};
+  $('licSwBtn').onclick=()=>{const c=loadLic();inp.value=c?c.code:'';gate.hidden=false};
+  const c=loadLic();
+  if(c&&c.code&&!expired(c)){
+    unlock(c);
+    fetch(apiBase+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c.code,device_id:devId()})})
+      .then(r=>r.json()).then(d=>{if(d&&d.valid)unlock(d);else if(d&&d.valid===false){saveLic(null);gate.hidden=false;err.textContent=d.message||'授权已失效'}}).catch(()=>{});
+  }else{gate.hidden=false}
+})();
+
+/* ---------- Boot ---------- */
+buildSteps();renderRun(true);
+</script>
+</body>
+</html>
