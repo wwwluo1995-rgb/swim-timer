@@ -73,6 +73,23 @@ def init_db():
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS synced_data (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL REFERENCES licenses(code) ON DELETE CASCADE,
+                device_id TEXT NOT NULL,
+                device_name TEXT NOT NULL DEFAULT '',
+                current_plan_json TEXT NOT NULL DEFAULT '[]',
+                saved_plans_json TEXT NOT NULL DEFAULT '[]',
+                records_json TEXT NOT NULL DEFAULT '[]',
+                plan_count INTEGER NOT NULL DEFAULT 0,
+                record_count INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL,
+                UNIQUE(code, device_id)
+            )
+            """
+        )
         conn.commit()
 
 
@@ -177,9 +194,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def read_json(self) -> dict:
+    def read_json(self, max_bytes: int = 65536) -> dict:
         length = int(self.headers.get("Content-Length", "0") or "0")
-        if length <= 0 or length > 65536:
+        if length <= 0 or length > max_bytes:
             return {}
         raw = self.rfile.read(length)
         try:
@@ -246,12 +263,119 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {"ok": True, "public_url": PUBLIC_URL, "items": items})
             return
 
+        if path == "/api/admin/plans":
+            if not self.require_admin():
+                return
+            with sqlite3.connect(DB_PATH) as conn:
+                rows = conn.execute(
+                    """
+                    SELECT s.code, COALESCE(l.label, ''), s.device_id, s.device_name,
+                           s.current_plan_json, s.saved_plans_json, s.records_json,
+                           s.plan_count, s.record_count, s.updated_at
+                    FROM synced_data s
+                    LEFT JOIN licenses l ON l.code = s.code
+                    ORDER BY s.updated_at DESC
+                    """
+                ).fetchall()
+            out = []
+            for r in rows:
+                try:
+                    cur_plan = json.loads(r[4] or "[]")
+                except Exception:
+                    cur_plan = []
+                try:
+                    saved_plans = json.loads(r[5] or "[]")
+                except Exception:
+                    saved_plans = []
+                try:
+                    records = json.loads(r[6] or "[]")
+                except Exception:
+                    records = []
+                out.append(
+                    {
+                        "code": r[0],
+                        "label": r[1] or "未命名客户",
+                        "device_id": r[2],
+                        "device_name": r[3] or "未知设备",
+                        "current_plan": cur_plan,
+                        "saved_plans": saved_plans,
+                        "records": records[:30],
+                        "plan_count": r[7],
+                        "record_count": r[8],
+                        "updated_at": r[9],
+                    }
+                )
+            self.send_json(200, {"ok": True, "items": out})
+            return
+
         self.send_json(404, {"ok": False, "error": "Not found"})
 
     def do_POST(self):
         parsed = urlparse(self.path)
         path = strip_prefix(parsed.path)
-        body = self.read_json()
+        body = self.read_json(max_bytes=2 * 1024 * 1024 if path == "/api/sync" else 65536)
+
+        # ---------- Public: Auto-Sync Plans & Records ----------
+        if path == "/api/sync":
+            code = normalize_code(body.get("code", ""))
+            device_id = str(body.get("device_id", "")).strip()[:80]
+            device_name = str(body.get("device_name", "")).strip()[:80]
+            if not code or not device_id:
+                self.send_json(400, {"ok": False, "error": "missing code or device_id"})
+                return
+            now_s = iso_now()
+            with sqlite3.connect(DB_PATH) as conn:
+                row = conn.execute(
+                    "SELECT active, expires_at FROM licenses WHERE code=?", (code,)
+                ).fetchone()
+                if not row or not row[0] or is_expired(row[1]):
+                    self.send_json(403, {"ok": False, "error": "license_invalid"})
+                    return
+                dev = conn.execute(
+                    "SELECT id FROM devices WHERE code=? AND device_id=?", (code, device_id)
+                ).fetchone()
+                if not dev:
+                    self.send_json(403, {"ok": False, "error": "device_not_bound"})
+                    return
+                cur_plan = body.get("current_plan")
+                if not isinstance(cur_plan, list):
+                    cur_plan = []
+                saved_plans = body.get("saved_plans")
+                if not isinstance(saved_plans, list):
+                    saved_plans = []
+                records = body.get("records")
+                if not isinstance(records, list):
+                    records = []
+                conn.execute("UPDATE devices SET last_seen=? WHERE id=?", (now_s, dev[0]))
+                conn.execute(
+                    """
+                    INSERT INTO synced_data
+                        (code, device_id, device_name, current_plan_json, saved_plans_json, records_json, plan_count, record_count, updated_at)
+                    VALUES (?,?,?,?,?,?,?,?,?)
+                    ON CONFLICT(code, device_id) DO UPDATE SET
+                        device_name=excluded.device_name,
+                        current_plan_json=excluded.current_plan_json,
+                        saved_plans_json=excluded.saved_plans_json,
+                        records_json=excluded.records_json,
+                        plan_count=excluded.plan_count,
+                        record_count=excluded.record_count,
+                        updated_at=excluded.updated_at
+                    """,
+                    (
+                        code,
+                        device_id,
+                        device_name or "未知设备",
+                        json.dumps(cur_plan, ensure_ascii=False),
+                        json.dumps(saved_plans, ensure_ascii=False),
+                        json.dumps(records[:50], ensure_ascii=False),
+                        len(saved_plans),
+                        len(records),
+                        now_s,
+                    ),
+                )
+                conn.commit()
+            self.send_json(200, {"ok": True, "synced_at": now_s})
+            return
 
         # ---------- Public: Activate ----------
         if path == "/api/activate":

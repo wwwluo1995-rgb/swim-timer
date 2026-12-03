@@ -1097,7 +1097,7 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
   <div class="liccard">
     <div class="liclogo"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ysg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#ysg3)"/><path d="M21 8h6M24 8v3" stroke="#e0f7ff" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="26" r="13.5" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.4"/><path d="M16.5 31c3.8-1.4 6.6-6.8 8.3-13.5 2.4 4.8 5.2 9.4 9.7 13.5-4.3-1.4-8.4-1.8-18 0z" fill="#ffffff"/><path d="M12 35.5c3 0 3.5 2 6.5 2s3.5-2 6.5-2 3.5 2 6.5 2 3.5-2 6.5-2" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round"/></svg></div>
     <h2 id="licTitle">泳鲨计时台 <span class="protag">PRO</span></h2>
-    <p class="licsub">请输入您的专属激活码解锁使用。<br>激活后本设备自动记住，池边无网络也可正常计时。</p>
+    <p class="licsub">请输入您的专属激活码解锁使用。<br>激活后本设备自动记住，联网自动云端备份计划，池边无网也可正常计时。</p>
     <input type="text" id="licInput" class="licinp" placeholder="YS-XXXX-XXXX" maxlength="16" autocomplete="off" spellcheck="false" aria-label="激活码">
     <p class="licerr" id="licErr" role="alert"></p>
     <button type="button" class="primary licgo" id="licBtn">立即激活</button>
@@ -1656,7 +1656,7 @@ const KEY='swim-plan-v3',TKEY='swim-plan-text-v3';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const DEFAULT_PLAN=parsePlan(SAMPLE_TEXT).items;
 function loadPlan(){try{const p=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(p)&&p.every(x=>x&&x.reps>=1))return p}catch(e){}return clone(DEFAULT_PLAN)}
-function savePlan(){try{localStorage.setItem(KEY,JSON.stringify(plan))}catch(e){}}
+function savePlan(){try{localStorage.setItem(KEY,JSON.stringify(plan))}catch(e){}if(window.__swimSyncSoon)window.__swimSyncSoon()}
 
 let plan=loadPlan(),steps=[],si=0,running=false,acc=0,segStart=0,lastCue=null,soundOn=true,stagDone=0,ctx=null,wake=null,hrEnd=0;
 const $=id=>document.getElementById(id);
@@ -2346,7 +2346,7 @@ function doParse(append){
 const LKEY='swim-lib-v1';
 let lib=(()=>{try{const v=JSON.parse(localStorage.getItem(LKEY));if(v&&Array.isArray(v.plans)&&Array.isArray(v.records))return v}catch(e){}return{plans:[],records:[]}})();
 let curRec=null,libTab='plans';
-function saveLib(){try{localStorage.setItem(LKEY,JSON.stringify(lib))}catch(e){toast('保存失败：浏览器存储空间不足或被禁用')}}
+function saveLib(){try{localStorage.setItem(LKEY,JSON.stringify(lib))}catch(e){toast('保存失败：浏览器存储空间不足或被禁用')}if(window.__swimSyncSoon)window.__swimSyncSoon()}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const meters=p=>p.reduce((a,x)=>a+x.reps*(x.dist||0),0);
 const dstr=(t,withTime)=>{const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日'+(withTime?' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'):'')};
@@ -4110,8 +4110,28 @@ setInterval(tick,100);
     setTimeout(()=>{try{inp.focus()}catch(e){}},60);
   }
   function unlock(d){
-    gate.hidden=true;err.textContent='';saveLic(d);showStatus(d);
+    gate.hidden=true;err.textContent='';saveLic(d);showStatus(d);syncSoon(300);
   }
+  let syncTimer=0;
+  function syncNow(){
+    const cur=loadLic();
+    if(!cur||!cur.code||expired(cur)||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
+    const payload={
+      code:cur.code,
+      device_id:devId(),
+      device_name:devName(),
+      current_plan:Array.isArray(plan)?plan:[],
+      saved_plans:(lib&&Array.isArray(lib.plans))?lib.plans:[],
+      records:(lib&&Array.isArray(lib.records))?lib.records.slice(0,50):[]
+    };
+    fetch(apiBase+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{});
+  }
+  function syncSoon(ms){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(syncNow,ms==null?1500:ms);
+  }
+  window.__swimSyncSoon=()=>syncSoon(1500);
+  window.addEventListener('online',()=>syncSoon(400));
   inp.addEventListener('input',()=>{
     const raw=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(raw.startsWith('YS')&&raw.length>2){

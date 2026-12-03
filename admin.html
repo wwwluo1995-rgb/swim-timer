@@ -27,7 +27,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 label.fld{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
 input,select{font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:10px 12px;width:100%;font-size:15px}
 input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-button{cursor:pointer;font:inherit;font-weight:600;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:10px 15px;transition:transform .08s,border-color .15s,background .15s}
+button{cursor:pointer;font:inherit;font-weight:600;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:10px 15px;white-space:nowrap;flex-shrink:0;transition:transform .08s,border-color .15s,background .15s}
 button:hover{border-color:var(--accent)}
 button:active{transform:scale(.98)}
 button.primary{background:linear-gradient(180deg,#38e0f7,#22d3ee);color:var(--accent-ink);border-color:transparent;box-shadow:0 4px 16px rgba(34,211,238,.25)}
@@ -55,6 +55,16 @@ button.sm{padding:6px 11px;font-size:13px;border-radius:9px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .err{color:var(--danger);font-size:13px;margin:0}
 .fresh{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{border:0;border-radius:10px;background:transparent;color:var(--muted);padding:10px 8px;font-size:14.5px;font-weight:700}
+.tabs button.on{background:linear-gradient(180deg,#38e0f7,#22d3ee);color:var(--accent-ink);box-shadow:0 2px 10px rgba(34,211,238,.25)}
+.planbox{background:var(--sunk);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.planbox h4{margin:0;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plines{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13.5px;line-height:1.5}
+.plines small{color:var(--muted);margin-left:6px}
+details.subbox{background:var(--sunk);border:1px solid var(--line2);border-radius:12px;padding:10px 14px}
+details.subbox summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accent)}
+.savedcard{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2);display:grid;gap:6px}
 </style>
 </head>
 <body>
@@ -82,6 +92,12 @@ button.sm{padding:6px 11px;font-size:13px;border-radius:9px}
   </section>
 
   <main id="mainView" hidden style="display:grid;gap:16px">
+    <div class="tabs" role="tablist">
+      <button type="button" id="tabLic" class="on" role="tab">🔑 激活码管理</button>
+      <button type="button" id="tabPlans" role="tab">📋 云端训练计划 <span id="planTabCnt"></span></button>
+    </div>
+
+    <div id="paneLic" style="display:grid;gap:16px">
     <div class="stats" id="stats"></div>
 
     <section class="card">
@@ -130,6 +146,21 @@ button.sm{padding:6px 11px;font-size:13px;border-radius:9px}
       </div>
       <div class="list" id="list"></div>
     </section>
+    </div>
+
+    <div id="panePlans" hidden style="display:grid;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+        <div>
+          <h2 style="margin:0;font-size:17px">用户云端训练计划</h2>
+          <small style="color:var(--muted);font-size:12.5px">买家设备一联网就会自动上传当前计划、常用计划库与训练记录</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex:1 1 260px;justify-content:flex-end">
+          <input type="text" id="pq" placeholder="搜索客户名、激活码、泳姿、备注…" style="max-width:260px">
+          <button type="button" class="sm" id="refreshPlans">刷新</button>
+        </div>
+      </div>
+      <div class="list" id="planList"></div>
+    </div>
   </main>
 </div>
 
@@ -140,8 +171,10 @@ const TKEY = 'swim-admin-token-v1';
 let token = localStorage.getItem(TKEY) || '';
 let publicUrl = '__PUBLIC_URL__';
 let items = [];
+let planItems = [];
 let selPlan = { type: 'annual', days: 365 };
 let lastCreated = null;
+let curTab = 'lic';
 
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.hidden = false;
@@ -206,7 +239,130 @@ async function loadList(){
   if(d.public_url) publicUrl = d.public_url;
   items = d.items || [];
   renderList();
+  loadPlans().catch(() => {});
 }
+
+function fmtSec(s){
+  if(!s || s <= 0) return '';
+  if(s >= 60){ const m = Math.floor(s/60), r = s%60; return r ? `${m}分${r}秒` : `${m}分`; }
+  return s + '秒';
+}
+function fmtGroup(g){
+  if(!g) return '';
+  const base = g.custom
+    ? `${g.reps||1}×${g.name||'自定义项'}` + (g.dist ? `（${g.dist}米）` : '')
+    : `${g.reps||1}×${g.dist||0}米 ${g.stroke||''}${g.kind||''}`.trim();
+  const tags = [];
+  if(g.target > 0) tags.push('目标 ' + fmtSec(g.target)); else tags.push('手动');
+  if(g.rest > 0) tags.push('间歇 ' + fmtSec(g.rest));
+  if(g.groupRest > 0) tags.push('组休 ' + fmtSec(g.groupRest));
+  return { base, meta: tags.join(' · ') + (g.note ? ' · ' + g.note : '') };
+}
+function planMeters(arr){
+  return (arr || []).reduce((a, g) => a + ((+g.reps || 1) * (+g.dist || 0)), 0);
+}
+function planPlainText(title, arr){
+  const lines = [title + '（' + (arr||[]).length + ' 组 · ' + planMeters(arr) + ' 米）'];
+  (arr || []).forEach((g, idx) => {
+    const f = fmtGroup(g);
+    lines.push(`${idx+1}. ${f.base}  [${f.meta}]`);
+  });
+  return lines.join('\n');
+}
+function fmtDateTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return iso;
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0')
+    + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+async function loadPlans(){
+  const d = await api('/admin/plans');
+  planItems = d.items || [];
+  $('planTabCnt').textContent = planItems.length ? `(${planItems.length})` : '';
+  renderPlans();
+}
+
+function renderPlans(){
+  const q = ($('pq').value || '').trim().toLowerCase();
+  const box = $('planList'); box.innerHTML = '';
+  const rows = planItems.filter(x => {
+    if(!q) return true;
+    const blob = [x.code, x.label, x.device_name, JSON.stringify(x.current_plan), JSON.stringify(x.saved_plans)].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  if(!rows.length){
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">暂无已同步的训练计划（买家激活并联网后会自动上传到这里）</div>';
+    return;
+  }
+  rows.forEach(it => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    const curM = planMeters(it.current_plan);
+    const curLines = (it.current_plan || []).map(g => {
+      const f = fmtGroup(g);
+      return `<li><b>${f.base}</b><small>${f.meta}</small></li>`;
+    }).join('') || '<li style="color:var(--muted)">当前计划为空</li>';
+
+    const savedHtml = (it.saved_plans && it.saved_plans.length)
+      ? `<details class="subbox"><summary>常用计划库（${it.saved_plans.length} 份）</summary>` +
+        it.saved_plans.map((sp, idx) => {
+          const lines = (sp.plan || []).map(g => { const f = fmtGroup(g); return `<li><b>${f.base}</b><small>${f.meta}</small></li>`; }).join('');
+          return `<div class="savedcard"><div class="ihead"><strong>${sp.name || '未命名计划'}（${(sp.plan||[]).length} 组 · ${planMeters(sp.plan)} 米）</strong><button type="button" class="sm" data-copysp="${idx}">复制</button></div><ol class="plines">${lines}</ol></div>`;
+        }).join('') + '</details>'
+      : '';
+
+    const recHtml = (it.records && it.records.length)
+      ? `<details class="subbox"><summary>训练记录（最近 ${it.records.length} 条）</summary><ol class="plines" style="margin-top:8px">` +
+        it.records.slice(0, 15).map(r => `<li><b>${r.name || '训练记录'}</b><small>${r.at ? fmtDateTime(new Date(r.at).toISOString()) : ''} · ${(r.plan||[]).length} 组 · ${planMeters(r.plan)} 米 · ${r.done ? '已完成' : '未完成'}</small></li>`).join('') +
+        '</ol></details>'
+      : '';
+
+    el.innerHTML = `
+      <div class="ihead">
+        <div>
+          <strong style="font-size:16px">${it.label}</strong>
+          <span class="code" style="font-size:14px;margin-left:8px">${it.code}</span>
+        </div>
+        <span class="badge">同步于 ${fmtDateTime(it.updated_at)}</span>
+      </div>
+      <div class="meta">
+        <span>📱 ${it.device_name}</span>
+        <span>当前计划：<b>${(it.current_plan||[]).length} 组 · ${curM} 米</b></span>
+        <span>常用计划：<b>${it.plan_count}</b> 份</span>
+        <span>训练记录：<b>${it.record_count}</b> 条</span>
+      </div>
+      <div class="planbox">
+        <h4><span>今日正在使用的计划</span><button type="button" class="sm primary" data-copycur>复制今日计划</button></h4>
+        <ol class="plines">${curLines}</ol>
+      </div>
+      ${savedHtml}
+      ${recHtml}
+    `;
+    el.querySelector('[data-copycur]').onclick = () => copyText(planPlainText(it.label + ' · 今日计划', it.current_plan), '已复制今日计划');
+    el.querySelectorAll('[data-copysp]').forEach(b => {
+      b.onclick = () => {
+        const sp = it.saved_plans[+b.dataset.copysp];
+        if(sp) copyText(planPlainText(it.label + ' · ' + (sp.name || '常用计划'), sp.plan), '已复制计划「' + (sp.name || '常用计划') + '」');
+      };
+    });
+    box.appendChild(el);
+  });
+}
+
+function switchTab(t){
+  curTab = t;
+  $('tabLic').classList.toggle('on', t === 'lic');
+  $('tabPlans').classList.toggle('on', t === 'plans');
+  $('paneLic').hidden = t !== 'lic';
+  $('panePlans').hidden = t !== 'plans';
+  if(t === 'plans') loadPlans().catch(() => {});
+}
+$('tabLic').onclick = () => switchTab('lic');
+$('tabPlans').onclick = () => switchTab('plans');
+$('pq').oninput = renderPlans;
+$('refreshPlans').onclick = () => loadPlans().then(() => toast('已刷新云端计划'));
 
 function renderList(){
   const activeN = items.filter(x => x.status === 'active').length;
@@ -248,6 +404,7 @@ function renderList(){
       ${devsHtml}
       <div class="acts">
         <button type="button" class="sm primary" data-act="copy">复制微信交付话术</button>
+        <button type="button" class="sm" data-act="plans">查看云端计划</button>
         <button type="button" class="sm" data-act="copycode">仅复制码</button>
         <button type="button" class="sm" data-act="unbind">解绑设备（换机用）</button>
         <button type="button" class="sm" data-act="extend">续费 +1 年</button>
@@ -255,6 +412,7 @@ function renderList(){
       </div>
     `;
     el.querySelector('[data-act="copy"]').onclick = () => copyText(deliveryText(it), '已复制微信交付话术，直接粘贴发送即可');
+    el.querySelector('[data-act="plans"]').onclick = () => { $('pq').value = it.code; switchTab('plans'); };
     el.querySelector('[data-act="copycode"]').onclick = () => copyText(it.code, '已复制激活码 ' + it.code);
     el.querySelector('[data-act="unbind"]').onclick = async () => {
       await api('/admin/licenses/' + encodeURIComponent(it.code) + '/unbind', { method: 'POST', body: '{}' });
