@@ -1655,7 +1655,8 @@ function parsePlan(text){
 const KEY='swim-plan-v3',TKEY='swim-plan-text-v3';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const DEFAULT_PLAN=parsePlan(SAMPLE_TEXT).items;
-function loadPlan(){try{const p=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(p)&&p.every(x=>x&&x.reps>=1))return p}catch(e){}return clone(DEFAULT_PLAN)}
+const LIC_MODE=!!document.querySelector('meta[name="swim-license"][content="on"]');
+function loadPlan(){try{const p=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(p)&&p.every(x=>x&&x.reps>=1))return p}catch(e){}return LIC_MODE?[]:clone(DEFAULT_PLAN)}
 function savePlan(){try{localStorage.setItem(KEY,JSON.stringify(plan))}catch(e){}if(window.__swimSyncSoon)window.__swimSyncSoon()}
 
 let plan=loadPlan(),steps=[],si=0,running=false,acc=0,segStart=0,lastCue=null,soundOn=true,stagDone=0,ctx=null,wake=null,hrEnd=0;
@@ -2000,7 +2001,7 @@ function render(force){
   if(st.phase==='done'){
     $('title').textContent=plan.length?'今天的训练结束了':'还没有计划';
     const fr=recOf();
-    $('note').textContent=plan.length?'总量 '+totalDist()+' 米'+(fr&&fr.end?' · 用时 '+durTxt(fr.end-fr.at):''):'到「制定计划」里输入今天的训练';
+    $('note').textContent=plan.length?'总量 '+totalDist()+' 米'+(fr&&fr.end?' · 用时 '+durTxt(fr.end-fr.at):''):'到「计划本」里输入或粘贴今天的训练';
     if(!plan.length)$('clock').textContent='—';
     else if(!$('clock').firstElementChild)$('clock').innerHTML='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="完成" style="display:block;margin:auto"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>';
     $('bar').style.width=plan.length?'100%':'0%';$('rep').innerHTML='';
@@ -4067,7 +4068,7 @@ $('lapCopy').onclick=()=>{
 };
 
 /* ---------- Boot ---------- */
-try{$('bulk').value=localStorage.getItem(TKEY)||SAMPLE_TEXT}catch(e){$('bulk').value=SAMPLE_TEXT}
+try{$('bulk').value=localStorage.getItem(TKEY)||(LIC_MODE?'':SAMPLE_TEXT)}catch(e){$('bulk').value=LIC_MODE?'':SAMPLE_TEXT}
 build();renderCards();renderProg();renderMeta();go(0);restoreSession();booted=true;route();
 verLabel();
 setTimeout(()=>checkUpdate(true),800);
@@ -4077,7 +4078,11 @@ setInterval(tick,100);
 (function(){
   const enabled=!!document.querySelector('meta[name="swim-license"][content="on"]');
   if(!enabled)return;
-  const LKEY='swim-license-v1',DKEY='swim-device-id-v1';
+  const LKEY='swim-license-v1',DKEY='swim-device-id-v1',LASTKEY='swim-last-code-v1';
+  const USER_DATA_KEYS=['swim-plan-v3','swim-plan-text-v3','swim-lib-v1','swim-cue-v1','swim-session-v1','swim-tb-v1'];
+  function wipeUserData(){
+    USER_DATA_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  }
   const apiBase=location.pathname.replace(/\/(index\.html)?$/,'')+'/api';
   const gate=$('licGate'),inp=$('licInput'),err=$('licErr'),btn=$('licBtn'),bar=$('licStatusBar');
   function devId(){
@@ -4147,7 +4152,17 @@ setInterval(tick,100);
     try{
       const r=await fetch(apiBase+'/activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,device_id:devId(),device_name:devName()})});
       const d=await r.json();
-      if(d.valid){unlock(d);toast('激活成功，欢迎使用泳鲨计时台 PRO');}
+      if(d.valid){
+        let prev='';try{prev=localStorage.getItem(LASTKEY)||''}catch(e){}
+        if(prev!==d.code){
+          wipeUserData();
+          try{localStorage.setItem(LASTKEY,d.code)}catch(e){}
+          saveLic(d);
+          location.reload();
+          return;
+        }
+        unlock(d);toast('激活成功，欢迎使用泳鲨计时台 PRO');
+      }
       else{err.textContent=d.message||'激活失败，请检查激活码';}
     }catch(e){err.textContent='网络连接失败，请确认网络畅通后重试';}
     finally{btn.disabled=false;btn.textContent='立即激活';}
@@ -4159,6 +4174,13 @@ setInterval(tick,100);
   };
   const cached=loadLic();
   if(cached&&cached.code&&!expired(cached)){
+    let prev='';try{prev=localStorage.getItem(LASTKEY)||''}catch(e){}
+    if(prev!==cached.code){
+      wipeUserData();
+      try{localStorage.setItem(LASTKEY,cached.code)}catch(e){}
+      location.reload();
+      return;
+    }
     unlock(cached);
     // Poolside offline-resilient silent background verify: only locks if server explicitly rejects
     fetch(apiBase+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cached.code,device_id:devId()})})
