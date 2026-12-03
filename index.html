@@ -1209,7 +1209,7 @@ dialog.sheet{border-radius:20px;border:1px solid var(--line)}
     <div class="pgrid bulk-collapsed" id="planGrid">
       <div class="card bulk" id="bulkCard">
         <h2 class="sh"><span class="n">1</span>整段文字导入</h2>
-        <p class="tip">一行一组。能识别 <code>8×50</code> <code>4个25</code> <code>200自双臂橹手</code> <code>55标</code> <code>25间歇</code> <code>组间2分</code>；<code>3组8个50</code> 会套用到下面几行，<code>同上</code> 照抄上一行，其余文字记为备注。</p>
+        <p class="tip">按平时微信发计划的习惯随便写，一行一组即可自动识别：如 <code>热身 400自</code> <code>8趟50蛙 55秒 休20</code> <code>4×100自 1:30包干</code> <code>50米×6 @1分10</code> <code>放松200米</code> <code>陆上拉伸 5分钟</code>，不用背格式。</p>
         <textarea id="bulk" spellcheck="false" placeholder="把今天的计划粘贴或打在这里，一行一组"></textarea>
         <div class="row">
           <button type="button" class="primary" id="parseReplace">识别并替换计划</button>
@@ -1573,78 +1573,178 @@ const SAMPLE_TEXT=`200腿顶8自板戴管
 3.同上
 要求心率30以下`;
 
-/* ---------- Parser ---------- */
-const TIME="(\\d+\\s*['′’分:：]\\s*\\d{1,2}|\\d+\\s*分钟?|\\d+)";
-function toSec(t){t=t.replace(/\s/g,'');let m=t.match(/^(\d+)['′’分:：](\d{1,2})$/);if(m)return +m[1]*60+ +m[2];m=t.match(/^(\d+)分钟?$/);if(m)return +m[1]*60;return +t}
-function stroke(s){if(/混/.test(s))return'混合泳';if(/蛙/.test(s))return'蛙泳';if(/仰/.test(s))return'仰泳';if(/蝶|海豚/.test(s))return'蝶泳';return'自由泳'}
-function kind(s){if(/单臂|单手/.test(s))return'单臂撸手';if(/双臂|双手|[橹撸]手|划手/.test(s))return'双臂撸手';if(/腿/.test(s))return'打腿';return'完整配合'}
+/* ---------- Parser (high-tolerance Chinese swim-coach natural language) ---------- */
+const TIME="(\\d+\\s*['′’分:：]\\s*\\d{1,2}\\s*(?:秒|s|\"|″|”)?|\\d+(?:\\.\\d+)?\\s*分钟?|半分钟?|\\d+\\s*(?:秒|s|\"|″|”)|\\d+)";
+const TIME_STRICT="(\\d+\\s*['′’分:：]\\s*\\d{1,2}\\s*(?:秒|s|\"|″|”)?|\\d+(?:\\.\\d+)?\\s*分钟?|半分钟?|\\d+\\s*(?:秒|s|\"|″|”))";
+function normLine(raw){
+  // Full-width digits/punctuation -> half-width; common Chinese small numbers before 组/个/趟/次/条/遍/分
+  let s=String(raw||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/：/g,':').replace(/（/g,'(').replace(/）/g,')').replace(/／/g,'/').replace(/[＇′’]/g,"'").replace(/[＂″”]/g,'"');
+  const cn={'一':1,'二':2,'两':2,'俩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+  s=s.replace(/([一二两俩三四五六七八九十])\s*(?=[组个趟次条遍轮分])/g,(_,c)=>String(cn[c]));
+  return s.trim();
+}
+function toSec(t){
+  t=String(t||'').replace(/\s/g,'').replace(/(?:秒|s|["″”])$/i,'');
+  if(/^半分钟?$/.test(t))return 30;
+  let m=t.match(/^(\d+)['分:](\d{1,2})$/);if(m)return +m[1]*60+ +m[2];
+  m=t.match(/^(\d+(?:\.\d+)?)分钟?$/);if(m)return Math.round(+m[1]*60);
+  return Math.round(+t)||0;
+}
+function stroke(s){
+  if(/混|\bIM\b/i.test(s))return'混合泳';
+  if(/蛙|\bBR\b|breast/i.test(s))return'蛙泳';
+  if(/仰|\bBK\b|back/i.test(s))return'仰泳';
+  if(/蝶|海豚|\bFL\b|fly/i.test(s))return'蝶泳';
+  return'自由泳';
+}
+function kind(s){
+  if(/单臂|单手/.test(s))return'单臂撸手';
+  if(/双臂|双手|[橹撸划拉]手|夹板|\bpull\b/i.test(s))return'双臂撸手';
+  if(/腿|踢腿|\bkick\b/i.test(s))return'打腿';
+  return'完整配合';
+}
 function cleanNote(n){
   for(let k=0;k<3;k++){
-    n=n.replace(/^[\s，,；;。、·:：\-—]+/,'');
-    n=n.replace(/^(混合泳|混合|混|自由泳|自由|自|蛙泳|蛙|仰泳|仰|蝶泳|蝶)(?=[腿单双橹撸配完划]|$|[\s，,])/,'');
-    n=n.replace(/^(打腿|腿|单臂[橹撸]手|双臂[橹撸]手|单臂|双臂|[橹撸]手|完整配合|配合)/,'');
-    n=n.replace(/^(米|m)/,'');
+    n=n.replace(/^[\s，,；;。、·:\-—@]+/,'');
+    n=n.replace(/^(?:混合泳|混合|混|自由泳|自由|自|蛙泳|蛙|仰泳|仰|蝶泳|蝶|\bFR\b|\bBR\b|\bBK\b|\bFL\b|\bIM\b)(?=[腿单双橹撸划拉配完]|$|[\s，,])/i,'');
+    n=n.replace(/^(?:打腿|踢腿|腿|单臂[橹撸划]?手?|双臂[橹撸划]?手?|[橹撸划拉]手|完整配合|配合|\bkick\b|\bpull\b)/i,'');
+    n=n.replace(/^(?:米|m)(?=$|[\s，,；;。])/i,'');
   }
-  return n.replace(/[，,；;。、]{2,}/g,'，').replace(/^[\s，,；;。、·]+|[\s，,；;。、·]+$/g,'');
+  return n.replace(/[，,；;。、]{2,}/g,'，').replace(/^[\s，,；;。、·:\-—]+|[\s，,；;。、·:\-—]+$/g,'');
 }
 function linkBlock(block){const n=block.items.length;if(n>1){const p=block.items[n-2];if(!p.groupRest)p.groupRest=120}}
-// rest after the group: "组间2分", "组间休息 2分", "组后休息30秒", "组后30"
-// Two different rests between groups, kept apart:
-//   组后休息 / 组后间歇 (grKind 'after')   a plain rest after this group, then the next group goes;
-//   组间休息 / 组间间歇 (grKind 'between') the set break, with the heart-rate count.
-const GR='(组间|组后)\\s*(?:休息|间歇)?\\s*[:：]?\\s*';
+const GR='(组间|组后|组休)\\s*(?:休息|间歇|休|歇)?\\s*[:]?\\s*';
 const grKindOf=w=>w==='组后'?'after':'between';
+const VALID_DIST=d=>d>=15&&d<=3000&&(d%25===0||d===15||d===20||d===30||d===40||d===60||d===80);
 function parsePlan(text){
-  const items=[],skipped=[];let block=null,last=null;
+  const items=[],skipped=[];let block=null,last=null,secTag='';
   text.split(/\r?\n/).forEach(raw=>{
-    let s=raw.trim();
-    if(!s){block=null;return}
-    s=s.replace(/^\s*(?:第\s*[\d一二三四五六七八九十]+\s*组\s*[.、:：·\-]?|\d+\s*[.、．:：)）]|[-*•])\s*/,'');
-    let m=s.match(/^(\d+)\s*组\s*(\d+)\s*(?:[x×X*✕乘]|个)\s*(\d+)/);
+    let s=normLine(raw);
+    if(!s){block=null;secTag='';return}
+    // Strip leading list numbering: "1.", "1、", "(1)", "第1组：", "-", "•"
+    s=s.replace(/^(?:第\s*\d+\s*组\s*[.、:·\-]?|\(?\d+\)?\s*[.、．:)）]|[-*•·])\s*/,'');
+    // Section header only lines: "热身：", "【主项】", "放松游：" -> remember as tag, don't mark skipped
+    const hdr=s.match(/^[【\[]?(热身|准备活动|技术|分解|打腿|划手|主项|主体|有氧|耐力|速度|冲刺|测试|放松|整理|拉伸)[】\]]?\s*[:：]?$/);
+    if(hdr){secTag=hdr[1];block=null;return}
+    // Inline section prefix: "热身：200自" -> keep tag & parse remainder
+    const pref=s.match(/^[【\[]?(热身|准备活动|主项|主体|放松|整理)[】\]]?\s*[:：]\s*(.+)$/);
+    if(pref){secTag=pref[1];s=pref[2].trim()}
+    // Block header: "3组8个50" / "3组 8×50" / "3组8趟50"
+    let m=s.match(/^(\d+)\s*组\s*(\d+)\s*(?:[x×X*✕乘]|个|趟|次|条)\s*(\d+)/);
     if(m){block={reps:+m[2],dist:+m[3],items:[]};return}
-    // "以上重复 3 遍" / "整个计划重复3次" / "×3遍": everything so far, this many times in all
-    const rp=s.match(/^(?:以上|上面|全部|整个计划|整份计划|整组)?\s*(?:重复|循环|再来|共)\s*(\d+)\s*[遍次轮]$|^[x×X*]\s*(\d+)\s*[遍次轮]?$/);
+    // Repeat all so far: "以上重复 3 遍" / "重复3次" / "×3遍"
+    const rp=s.match(/^(?:以上|上面|全部|整个计划|整份计划|整组)?\s*(?:重复|循环|再来|共)\s*(\d+)\s*[遍次轮组]$|^[x×X*]\s*(\d+)\s*[遍次轮]?$/);
     if(rp){const n=Math.max(1,Math.min(10,+(rp[1]||rp[2])));if(!items.length){skipped.push(raw.trim());return}
       const base=items.slice();for(let k=1;k<n;k++)base.forEach(x=>items.push(clone(x)));last=items[items.length-1];block=null;return}
     const gm=s.match(new RegExp(GR+TIME));
-    const cm=s.match(/^(?:自定义|\+)\s*[:：]?\s*(.+)$/);
+    const cm=s.match(/^(?:自定义|\+)\s*[:]?\s*(.+)$/);
     if(cm){const it={custom:true,title:cm[1].trim(),reps:1,dist:0,stroke:'自由泳',kind:'完整配合',target:0,rest:0,groupRest:0,note:''};items.push(it);last=it;return}
     if(/^同上/.test(s)){
       if(!last){skipped.push(raw.trim());return}
-      const it={...last,note:last.note};items.push(it);last=it;if(block){block.items.push(it);linkBlock(block)}return;
+      const extra=cleanNote(s.replace(/^同上/,''));
+      const it={...last,note:extra?(last.note?last.note+' · '+extra:extra):last.note};
+      items.push(it);last=it;if(block){block.items.push(it);linkBlock(block)}return;
     }
-    let reps,dist,rest_=s;
-    m=s.match(/(\d+)\s*(?:[x×X*✕乘]|个)\s*(\d+)\s*(?:米|m)?/);
-    if(m){reps=+m[1];dist=+m[2];rest_=s.slice(0,m.index)+s.slice(m.index+m[0].length)}
-    else if((m=s.match(/^(\d{2,4})\s*(?:米|m)?/))){reps=block?block.reps:1;dist=+m[1];rest_=s.slice(m[0].length)}
-    if(!dist||dist<25||dist>1500||reps<1||reps>50){
+
+    // Flexible reps & distance extraction:
+    // 1) "8×50" / "8个50" / "8趟50" / "8次50" / "8条50" (also handles reversed "50×8" / "50米×8"!)
+    let reps=0,dist=0,rest_=s;
+    m=s.match(/(\d+)\s*(?:米|m)?\s*(?:[x×X*✕乘]|个|趟|次|条)\s*(\d+)\s*(?:米|m)?/i);
+    if(m){
+      const a=+m[1],b=+m[2];
+      if(a>=25&&b<=50&&VALID_DIST(a)&&!VALID_DIST(b)){dist=a;reps=b}
+      else{reps=a;dist=b}
+      rest_=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);
+    }else if((m=s.match(/(\d{2,4})\s*(?:米|m)\s*(?:自由泳|自由|自|蛙泳|蛙|仰泳|仰|蝶泳|蝶|混合泳|混|打腿|腿)?\s*(\d{1,2})\s*(?:个|趟|次|条|组)/i))){
+      // e.g. "50米自8趟" / "50米 8个"
+      dist=+m[1];reps=+m[2];
+      rest_=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);
+    }else if((m=s.match(/^(\d{2,4})\s*(?:米|m)?(?![\d:'"秒分s])/i))&&VALID_DIST(+m[1])){
+      // e.g. "200自双臂撸手" / "400米热身"
+      reps=block?block.reps:1;dist=+m[1];rest_=s.slice(m[0].length);
+    }else if((m=s.match(/(?:^|[^\d:'"分秒])(\d{2,4})\s*(?:米|m)(?![\d])/i))&&VALID_DIST(+m[1])){
+      // e.g. "热身 400米自由泳" / "自由泳 200m" / "蛙泳打腿100米"
+      reps=block?block.reps:1;dist=+m[1];
+      const dStart=m.index+(m[0].length-m[0].replace(/^[^\d]+/,'').length);
+      rest_=s.slice(0,dStart)+' '+s.slice(m.index+m[0].length);
+    }else if((m=s.match(/(?:^|[^\d:'"分秒])(\d{2,4})\s*(?=(?:自由泳|自由|自|蛙泳|蛙|仰泳|仰|蝶泳|蝶|混合泳|混|打腿|腿|单臂|双臂|[橹撸划]手|配合|技术|冲刺|热身|放松))/))&&VALID_DIST(+m[1])){
+      // e.g. "热身400自" / "放松200蛙" / "主项100自"
+      reps=block?block.reps:1;dist=+m[1];
+      const dStart=m.index+(m[0].length-m[0].replace(/^[^\d]+/,'').length);
+      rest_=s.slice(0,dStart)+' '+s.slice(m.index+m[0].length);
+    }
+
+    if(!dist||dist<15||dist>3000||reps<1||reps>50){
       if(gm&&last&&!dist){last.groupRest=toSec(gm[2]);last.grKind=grKindOf(gm[1]);return}
-      // note-only line: attach to the current block, or to the last group
+      // Note/requirement line -> attach to current block or last group
+      const isReq=/^(?:要求|注意|提示|心率|重点|目标|配速|强调|备注)/.test(s);
       const tgt=block&&block.items.length?block.items:(last?[last]:[]);
-      if(tgt.length){tgt.forEach(it=>it.note=it.note?it.note+' · '+s:s);return}
+      if(tgt.length&&(isReq||!(/^\d/.test(s))&&s.length<=28&&!/(拉伸|陆上|核心|跳水|出发台|转身|热身操)/.test(s))){
+        tgt.forEach(it=>it.note=it.note?it.note+' · '+s:s);return;
+      }
+      // Dryland / drill custom line with optional duration (e.g. "陆上拉伸 5分钟", "出发台练习")
+      const tm=s.match(new RegExp(TIME_STRICT));
+      if(s.length>=2){
+        const title=tm?s.replace(tm[0],'').trim():s;
+        const dur=tm?toSec(tm[1]):0;
+        const it={custom:true,title:title||s,reps:1,dist:0,stroke:'自由泳',kind:'完整配合',target:dur,rest:0,groupRest:0,grKind:'after',note:secTag&&!s.includes(secTag)?secTag:''};
+        items.push(it);last=it;return;
+      }
       skipped.push(raw.trim());return;
     }
+
     const main=s.split(/[，,；;。]|要求/)[0];
-    let tail=rest_, target=0, rest=0, groupRest=0, grKind='between';
-    const cut=re=>{const r=tail.match(re);if(r){tail=tail.slice(0,r.index)+tail.slice(r.index+r[0].length);return toSec(r[1])}return null};
+    let tail=rest_, target=0, rest=0, groupRest=0, grKind='between', sendoff=0;
+    const cut=re=>{const r=tail.match(re);if(r){tail=tail.slice(0,r.index)+' '+tail.slice(r.index+r[0].length);return toSec(r[1])}return null};
     let v;
-    const gr=tail.match(new RegExp(GR+TIME+'\\s*(?:秒|s)?'));
-    if(gr){tail=tail.slice(0,gr.index)+tail.slice(gr.index+gr[0].length);groupRest=toSec(gr[2]);grKind=grKindOf(gr[1])}
-    // "30/35标" or "目标 30/35": one target per lane (lane 1 / lane 2 / ...)
+    // 1) Group rest: 组间2分 / 组后30秒 / 组休1分30
+    const gr=tail.match(new RegExp(GR+TIME+'\\s*(?:秒|s)?','i'));
+    if(gr){tail=tail.slice(0,gr.index)+' '+tail.slice(gr.index+gr[0].length);groupRest=toSec(gr[2]);grKind=grKindOf(gr[1])}
+    // 2) Send-off cycle: "1:30包干" / "包干1分20" / "@1:30" / "每1分20出发" / "1'15出发"
+    const so1=tail.match(new RegExp('(?:包干|出发|每)\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?\\s*(?:包干|出发)?','i'));
+    const so2=tail.match(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:包干|出发)','i'));
+    const so3=tail.match(new RegExp('@\\s*'+TIME,'i'));
+    const soMatch=so2||so1||so3;
+    if(soMatch&&!/组间|组后/.test(soMatch[0])){
+      sendoff=toSec(soMatch[1]);
+      tail=tail.slice(0,soMatch.index)+' '+tail.slice(soMatch.index+soMatch[0].length);
+    }
+    // 3) Lane targets: "30/35标" or "目标 30/35"
     let laneT=null;
-    const ml=tail.match(new RegExp('(?:(?:目标|标准|标)\\s*[:：]?\\s*)?('+TIME+'(?:\\s*[/／]\\s*'+TIME+')+)\\s*(?:秒|s)?\\s*(?:标准?|目标)?'));
-    if(ml&&/目标|标/.test(ml[0])){const ts=ml[1].split(/[/／]/).map(x=>toSec(x.trim()));tail=tail.slice(0,ml.index)+tail.slice(ml.index+ml[0].length);
-      target=ts[0];if(ts.slice(1).some(x=>x!==ts[0]))laneT=ts.map((x,k)=>k?x:0)}
-    else if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:标准?|目标)')))!==null)target=v;
-    else if((v=cut(new RegExp('(?:目标|标准|标)\\s*[:：]?\\s*'+TIME+'\\s*(?:秒|s)?\\s*(?:以?内)?')))!==null)target=v;
-    if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:间歇|休息|间隔)')))!==null)rest=v;
-    else if((v=cut(new RegExp('(?:间歇|休息|间隔|rest)\\s*[:：]?\\s*'+TIME+'\\s*(?:秒|s)?','i')))!==null)rest=v;
-    // "(1分30)" after a target = the send-off cycle: for repeats with no rest written, rest = cycle - target
-    if(reps>1&&target>0&&!rest){const so=tail.match(new RegExp('[（(]\\s*'+TIME+'\\s*(?:秒|s)?\\s*(?:出发)?\\s*[)）]'));
-      if(so){const c=toSec(so[1]);if(c>target){rest=c-target;tail=tail.slice(0,so.index)+tail.slice(so.index+so[0].length)}}}
-    // a single swim has no "between repeats": a rest written on it is the rest after it
+    const ml=tail.match(new RegExp('(?:(?:目标|标准|标)\\s*[:]?\\s*)?('+TIME+'(?:\\s*/\\s*'+TIME+')+)\\s*(?:秒|s)?\\s*(?:标准?|目标)?','i'));
+    if(ml&&/目标|标/.test(ml[0])){
+      const ts=ml[1].split('/').map(x=>toSec(x.trim()));
+      tail=tail.slice(0,ml.index)+' '+tail.slice(ml.index+ml[0].length);
+      target=ts[0];if(ts.slice(1).some(x=>x!==ts[0]))laneT=ts.map((x,k)=>k?x:0);
+    }else if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:标准?|目标|以?内)','i')))!==null)target=v;
+    else if((v=cut(new RegExp('(?:目标|标准|标)\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?\\s*(?:以?内)?','i')))!==null)target=v;
+    // 4) Rest between reps: "25间歇" / "休20" / "歇30秒" / "停15" / "间歇20" / "rest 15"
+    if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:间歇|休息|间隔|休|歇)','i')))!==null)rest=v;
+    else if((v=cut(new RegExp('(?:间歇|休息|间隔|休|歇|停|rest)\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?','i')))!==null)rest=v;
+    // 5) Parenthesized send-off: "(1分30)"
+    if(reps>1&&!sendoff&&!rest){
+      const soP=tail.match(new RegExp('\\(\\s*'+TIME+'\\s*(?:秒|s)?\\s*(?:出发|包干)?\\s*\\)','i'));
+      if(soP){sendoff=toSec(soP[1]);tail=tail.slice(0,soP.index)+' '+tail.slice(soP.index+soP[0].length)}
+    }
+    // 6) Bare time fallback (coach wrote "8×50自 55秒 休20" or "4×100自 1:20" without typing "标")
+    if(!target){
+      const bt=tail.match(new RegExp('(?:^|[\\s，,；;])'+TIME_STRICT+'(?=$|[\\s，,；;。])','i'));
+      if(bt){
+        const cand=toSec(bt[1]);
+        if(cand>=5&&cand<=900){target=cand;tail=tail.slice(0,bt.index)+' '+tail.slice(bt.index+bt[0].length)}
+      }
+    }
+    // Apply sendoff: if target exists, rest = sendoff - target; if no target, use sendoff as cycle target
+    if(sendoff>0){
+      if(target>0&&!rest&&sendoff>target)rest=sendoff-target;
+      else if(!target){target=sendoff}
+    }
+    // A single swim has no "between repeats": a rest written on it is the rest after it
     if(reps===1&&rest>0&&!groupRest){groupRest=rest;rest=0;grKind='after'}
-    const it={reps,dist,stroke:stroke(main),kind:kind(main),target,rest,groupRest,grKind,note:cleanNote(tail)};
+    let note=cleanNote(tail);
+    if(secTag&&!note.includes(secTag)&&!main.includes(secTag))note=note?(secTag+' · '+note):secTag;
+    const it={reps,dist,stroke:stroke(main),kind:kind(main),target,rest,groupRest,grKind,note};
     if(laneT)it.laneT=laneT;
     items.push(it);last=it;if(block){block.items.push(it);linkBlock(block)}
   });
