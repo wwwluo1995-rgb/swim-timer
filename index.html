@@ -1719,9 +1719,9 @@ function parsePlan(text){
       target=ts[0];if(ts.slice(1).some(x=>x!==ts[0]))laneT=ts.map((x,k)=>k?x:0);
     }else if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:标准?|目标|以?内)','i')))!==null)target=v;
     else if((v=cut(new RegExp('(?:目标|标准|标)\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?\\s*(?:以?内)?','i')))!==null)target=v;
-    // 4) Rest between reps: "25间歇" / "休20" / "歇30秒" / "停15" / "间歇20" / "rest 15"
-    if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:间歇|休息|间隔|休|歇)','i')))!==null)rest=v;
-    else if((v=cut(new RegExp('(?:间歇|休息|间隔|休|歇|停|rest)\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?','i')))!==null)rest=v;
+    // 4) Rest between reps: prefix form ("休20", "歇30秒", "停15", "间歇20") MUST match before suffix ("25间歇") so "55秒 休20" never steals 55秒 as rest!
+    if((v=cut(new RegExp('(?:间歇|休息|间隔|休|歇|停|rest)\\s*[:]?\\s*'+TIME+'\\s*(?:秒|s)?','i')))!==null)rest=v;
+    else if((v=cut(new RegExp(TIME+'\\s*(?:秒|s)?\\s*(?:间歇|休息|间隔)','i')))!==null)rest=v;
     // 5) Parenthesized send-off: "(1分30)"
     if(reps>1&&!sendoff&&!rest){
       const soP=tail.match(new RegExp('\\(\\s*'+TIME+'\\s*(?:秒|s)?\\s*(?:出发|包干)?\\s*\\)','i'));
