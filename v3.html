@@ -744,6 +744,13 @@ body.fs .clock{font-size:clamp(80px, 18vmin, 130px)}
 .tbtext b{display:block;font-size:16px;margin-bottom:4px}
 .tbtext span{font-size:12.5px;color:var(--muted);display:block}
 .tbtext em{font-style:normal;font-size:12px;color:var(--blue);font-weight:600;margin-top:4px;display:block}
+.multi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:56vh;overflow:auto;overscroll-behavior:contain;padding:2px;margin:10px 0}
+.multi-person{width:100%;min-width:0;min-height:84px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;touch-action:manipulation}
+.multi-person .multi-name{font-size:20px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.multi-person .multi-time{font-size:15px;font-variant-numeric:tabular-nums;opacity:.88}
+.multi-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0;color:var(--muted);font-size:13px}
+@media(min-width:600px){.multi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.multi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tsteps,.tlanes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .tsub{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.04em}
 .tlane,.rosterbar{
@@ -983,13 +990,16 @@ dialog.sheet footer{
       <a href="#lib" id="nav-lib" title="计划库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h11l3 3v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3M8 13h8M8 17h5"/></svg><span class="txt">计划库</span><span class="step">03</span></a>
       <div class="navgrp" id="navTools">
         <div class="navrow">
-          <a href="#tools/css" id="nav-tools" title="学员与配速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 11 0v1"/><path d="M16 5.5a3 3 0 0 1 0 5.5M21.5 20v-1a4.5 4.5 0 0 0-3.5-4.4"/></svg><span class="txt">学员与配速</span><span class="step">04</span></a>
+          <a href="#tools" id="nav-tools" title="工具台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 11 0v1"/><path d="M16 5.5a3 3 0 0 1 0 5.5M21.5 20v-1a4.5 4.5 0 0 0-3.5-4.4"/></svg><span class="txt">工具台</span><span class="step">04</span></a>
           <button type="button" class="navtog" id="navToolsTog" aria-expanded="false" aria-controls="navToolsSub" title="展开更多工具"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
         <div class="navsub" id="navToolsSub">
-          <a href="#tools/css" data-tool="css">学员名单 · CSS 配速</a>
+          <a href="#tools" data-tool="home">工具首页</a>
+          <a href="#tools/stopwatch" data-tool="stopwatch">普通秒表</a>
+          <a href="#tools/multi" data-tool="multi">多人同时出发</a>
           <a href="#tools/avg" data-tool="avg">分组测速（依次出发）</a>
-          <a href="#tools/lap" data-tool="lap">快速秒表（分段）</a>
+          <a href="#tools/lap" data-tool="lap">分段秒表</a>
+          <a href="#tools/css" data-tool="css">学员名单 · CSS 配速</a>
         </div>
       </div>
     </div>
@@ -1051,31 +1061,37 @@ dialog.sheet footer{
 
   <!-- TOOLBOX VIEW -->
   <section class="view" id="view-tools" aria-label="计时工具与学员配速" hidden>
-    <nav class="modebar" id="toolsModebar" aria-label="计时模式" hidden>
-      <a href="#run" data-mode="run">按计划练</a>
-      <a href="#tools/avg" data-mode="avg">分组测速</a>
-      <a href="#tools/lap" data-mode="lap">快速秒表</a>
-    </nav>
+
     <div class="thead">
       <a href="#tools" class="tbback" id="tbBack" hidden>‹ 全部工具</a>
-      <h1 id="tbTitle">工具箱</h1>
+      <h1 id="tbTitle">工具台</h1>
     </div>
 
     <div class="tbhome" id="tool-home" hidden>
+      <a class="tbcard" href="#tools/stopwatch"><div class="tbtext"><b>普通秒表</b><span>独立计时，开始、暂停、继续与复位。</span><em id="tbStStopwatch"></em></div></a>
+      <a class="tbcard" href="#tools/multi"><div class="tbtext"><b>多人同时出发</b><span>统一出发后逐人点到边，自动排名并可撤销。</span><em id="tbStMulti"></em></div></a>
       <a class="tbcard" href="#tools/avg">
-        <div class="tbthumb" aria-hidden="true"><div class="th-pads"><b></b><i class="g"></i><i class="g"></i><i class="r"></i><i></i><b></b><i class="g"></i><i></i><i></i><i></i></div></div>
-        <div class="tbtext"><b>依次出发 · 分组平均</b><span>几条道同时、一个一个或一批一批出发，到边记成绩，每组算每人平均，下一组比平均或比个人目标。</span><em id="tbStAvg"></em></div>
+        <div class="tbtext"><b>分组测速 · 依次出发</b><span>几条道同时、一个一个或一批一批出发，到边记成绩，每组算每人平均，下一组比平均或比个人目标。</span><em id="tbStAvg"></em></div>
       </a>
       <a class="tbcard" href="#tools/lap">
-        <div class="tbthumb" aria-hidden="true"><div class="th-lap">0:41.27<small>第 3 段 0:13.80</small></div></div>
         <div class="tbtext"><b>分段秒表</b><span>一块表，按一下记一段，列出每段时间和累计，标出最快、最慢。</span><em id="tbStLap"></em></div>
       </a>
       <a class="tbcard" href="#tools/css">
-        <div class="tbthumb" aria-hidden="true"><div class="th-css"><span>EN1 基础有氧</span><b>1:30″00</b><span>EN3 乳酸阈</span><b>1:22″00</b><span>VO2 最大摄氧</span><b>1:19″00</b></div></div>
         <div class="tbtext"><b>CSS 配速</b><span>测 400 + 200，算出每个人的临界游速，按强度区给出个人目标时间和出发间隔。</span><em id="tbStCss"></em></div>
       </a>
     </div>
 
+    <div id="tool-stopwatch" hidden>
+      <div class="lap"><div class="lapboard"><div class="lapclock" id="swClock">0:00.00</div><div class="lapcur">普通秒表</div><div class="lapctl"><button type="button" id="swReset">复位</button><button type="button" class="lapgo" id="swGo">开始</button></div></div></div>
+    </div>
+    <div id="tool-multi" hidden>
+      <section class="card tcard" id="multiCard">
+      <div id="multiGuide" class="tip">先载入学员名单或直接输入姓名。统一出发后逐人点大按钮，到边时立即采样；全部到边自动停表。</div>
+      <div id="multiRoster"><textarea id="multiNames" rows="3" aria-label="多人测速名单" placeholder="每行一个名字，也可用空格或逗号分隔"></textarea><div class="row"><button type="button" id="multiLoad">载入学员名单</button><button type="button" id="multiEdit">编辑名单</button></div></div>
+      <div class="row"><button type="button" class="primary" id="multiStart">统一出发</button><button type="button" id="multiUndo" disabled>撤销上一人</button><button type="button" id="multiCopy" disabled>复制成绩</button><button type="button" id="multiReset" disabled>重置本次</button></div>
+      <div class="multi-summary" id="multiSummary" hidden><span id="multiProgress"></span><b class="avgclock" id="multiClock">0:00.00</b></div>
+      <div class="multi-grid" id="multiButtons"></div><div class="sptable" id="multiResults"></div></section>
+    </div>
     <div id="tool-avg">
       <div class="card tcard" id="avgSetup">
         <h2 class="sh">依次出发，每组算平均</h2>
@@ -1976,6 +1992,7 @@ function tick(){
   }
   if(hrEnd&&now()>=hrEnd){hrEnd=0;notify(()=>beep(990,500),'停');$('hrclock').textContent='停'}
   ivTick();tbTick();
+  if(typeof swState!=='undefined'&&swState.run)swRender();if(typeof multiState!=='undefined'&&multiState.run)multiRender();
   render(false);
   if(running&&++tickN%20===0)saveSession();
 }
@@ -2098,7 +2115,7 @@ function checkUpdate(auto){
     if(lm<Math.min(VER_AT,VER_ALT||VER_AT))return;
     const apply=()=>fetch(url,{cache:'reload'}).then(()=>location.reload(),()=>location.reload());
     let tried='';try{tried=sessionStorage.getItem('swim-upd')||''}catch(e){}
-    const busy=running||iv.run||tb.lap.run||(tb.sess&&tb.sess.phase==='swim')||!!topDialog();
+    const busy=running||iv.run||tb.lap.run||swState.run||multiState.run||(tb.sess&&tb.sess.phase==='swim')||!!topDialog();
     // right after opening, with nothing running, just switch to the new copy; otherwise offer it (and never loop)
     if(auto&&!busy&&tried!==String(lm)){try{sessionStorage.setItem('swim-upd',String(lm))}catch(e){}apply()}
     else toast('有新版本（'+dstrV(lm)+'）',{label:'更新',fn:apply});
@@ -3270,13 +3287,13 @@ function syncModebar(mode){
 
 function route(){
   const h=location.hash,v=h==='#plan'?'plan':h==='#lib'?'lib':/^#tools(\/|$)/.test(h)?'tools':'run';
-  if(v==='tools'){const m=h.match(/^#tools\/(avg|lap|css)$/);tb.tab=m?m[1]:'home';if(m)saveTb()}
+  if(v==='tools'){const m=h.match(/^#tools\/(stopwatch|multi|avg|lap|css)$/);tb.tab=m?m[1]:'home';if(m)saveTb()}
   ['plan','run','lib','tools'].forEach(k=>{$('view-'+k).hidden=v!==k;$('nav-'+k).removeAttribute('aria-current')});
   if(v==='lib')renderLib();
   if(v==='run')fitSoon();
   if(v==='plan'){goLabel();if(!plan.length)setBulkOpen(true)}
-  if(v==='tools'){tbRender(true);lapRender(true)}
-  const navActive=(v==='tools'&&(tb.tab==='avg'||tb.tab==='lap'))?'run':v;
+  if(v==='tools'){tbRender(true);lapRender(true);swRender();multiRender()}
+  const navActive=v;
   $('nav-'+navActive).setAttribute('aria-current','page');
   syncModebar(v==='run'?'run':(v==='tools'?tb.tab:''));
   navToolsSync(v);
@@ -3286,8 +3303,8 @@ window.addEventListener('hashchange',route);
 
 /* ---------- Wake lock ---------- */
 async function holdWake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
-function releaseWake(){try{wake&&wake.release()}catch(e){}wake=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(running||iv.run||tb.lap.run||(tb.sess&&tb.sess.phase==='swim')))holdWake()});
+function releaseWake(){if(running||iv.run||(typeof tb!=='undefined'&&tb.lap&&tb.lap.run)||(typeof swState!=='undefined'&&swState.run)||(typeof multiState!=='undefined'&&multiState.run)||(typeof tb!=='undefined'&&tb.sess&&tb.sess.phase==='swim'))return;try{wake&&wake.release()}catch(e){}wake=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(running||iv.run||tb.lap.run||swState.run||multiState.run||(tb.sess&&tb.sess.phase==='swim')))holdWake()});
 
 /* ---------- Session: survive a refresh or the browser killing the tab mid-training ---------- */
 const SKEY='swim-session-v1';let booted=false,tickN=0;
@@ -3450,7 +3467,12 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='Backspace'&&splitsOn()){e.preventDefault();$('spUndo').click()}
     else if(lk&&splitsOn()&&!arrLive('spBtns')){e.preventDefault();tapSplit(lk[0],lk[1])}
   }else if(location.hash.startsWith('#tools')){
-    if(tb.tab==='lap'){
+    if(tb.tab==='multi'){
+      if(e.key==='Backspace'){e.preventDefault();$('multiUndo').click()}
+    }else if(tb.tab==='stopwatch'){
+      if(e.code==='Space'){e.preventDefault();unfocus();$('swGo').click()}
+      else if(e.key==='Backspace'){e.preventDefault();$('swReset').click()}
+    }else if(tb.tab==='lap'){
       if(e.code==='Space'){e.preventDefault();unfocus();lapToggle()}
       else if(e.key==='Enter'){e.preventDefault();unfocus();lapMark()}
     }else if(tb.tab==='avg'&&tb.sess){
@@ -3871,7 +3893,7 @@ function tbTick(){
   }
   if(!$('view-tools').hidden&&tb.tab==='avg')tbRender(false);
 }
-const TOOL_NAMES={avg:'依次出发 · 分组平均',lap:'分段秒表',css:'CSS 配速'};
+const TOOL_NAMES={stopwatch:'普通秒表',multi:'多人同时出发',avg:'分组测速',lap:'分段秒表',css:'学员名单与 CSS 配速'};
 // home cards show where each tool stands, so a test that is under way is easy to get back to
 function tbHomeSync(){
   const s=tb.sess;
@@ -3890,12 +3912,10 @@ function navToolsSync(v){
 $('navToolsTog').onclick=()=>{const g=$('navTools'),o=!g.classList.contains('open');g.classList.toggle('open',o);$('navToolsTog').setAttribute('aria-expanded',o);try{localStorage.setItem('swim-navtools',o?'1':'0')}catch(e){}};
 function tbRender(force){
   const s=tb.sess;
-  $('tool-avg').hidden=tb.tab!=='avg';$('tool-lap').hidden=tb.tab!=='lap';$('tool-css').hidden=tb.tab!=='css';$('tool-home').hidden=tb.tab!=='home';
-  const isMode=tb.tab==='avg'||tb.tab==='lap';
-  if($('toolsModebar'))$('toolsModebar').hidden=!isMode;
-  $('tbBack').hidden=tb.tab==='home'||isMode||tb.tab==='css';
-  $('tbTitle').textContent=tb.tab==='css'?'学员与配速':(TOOL_NAMES[tb.tab]||'工具箱');
-  if(tb.tab==='home'){if(force)tbHomeSync();return}
+  $('tool-avg').hidden=tb.tab!=='avg';$('tool-lap').hidden=tb.tab!=='lap';$('tool-css').hidden=tb.tab!=='css';$('tool-home').hidden=tb.tab!=='home';$('tool-stopwatch').hidden=tb.tab!=='stopwatch';$('tool-multi').hidden=tb.tab!=='multi';
+  $('tbBack').hidden=tb.tab==='home';
+  $('tbTitle').textContent=tb.tab==='css'?'学员与配速':(TOOL_NAMES[tb.tab]||'工具台');
+  if(tb.tab==='home'){if(force){tbHomeSync();swRender();multiRender();$('tbStStopwatch').textContent=swState.run?'正在计时':swState.acc?'已暂停':' ';$('tbStMulti').textContent=multiState.run?'进行中':multiState.startAt?'已有成绩':' '}return}
   if(force&&tb.tab==='css'&&typeof cssRender==='function')cssRender();
   $('avgSetup').hidden=!!s;$('avgLive').hidden=!s;
   if(!s){if(force)tbSetupSync();return}
@@ -4209,6 +4229,78 @@ $('cssCopy').onclick=()=>{
   const s=$('avgZone');[['','不用，和上一组平均比'],...Object.keys(CSS_ZONES).map(z=>[z,CSS_ZONES[z].name+' 个人配速'])].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)});
   s.value=tb.zone||'';s.onchange=()=>{tb.zone=s.value||null;saveTb();tbRender(true)};
 })();
+/* Independent stopwatch and simultaneous-start multi timer */
+const SWKEY='swim-stopwatch-v1', MKEY='swim-multi-v1';
+const readState=(key,fallback)=>{
+  try{const raw=JSON.parse(localStorage.getItem(key)||'null');return raw&&typeof raw==='object'?Object.assign(fallback,raw):fallback}catch(e){return fallback}
+};
+const swState=readState(SWKEY,{acc:0,startedAt:0,run:false});
+const multiState=readState(MKEY,{names:[],startAt:0,stopAt:0,run:false,times:[],undo:[]});
+if(!Number.isFinite(swState.acc)||swState.acc<0)swState.acc=0;
+if(!Number.isFinite(swState.startedAt)||swState.startedAt<0)swState.startedAt=0;
+if(typeof swState.run!=='boolean')swState.run=false;if(swState.run&&!swState.startedAt)swState.run=false;
+if(!Array.isArray(multiState.names))multiState.names=[];
+if(!Array.isArray(multiState.times))multiState.times=[];
+if(!Array.isArray(multiState.undo))multiState.undo=[];
+if(!Number.isFinite(multiState.startAt)||multiState.startAt<0)multiState.startAt=0;
+if(!Number.isFinite(multiState.stopAt)||multiState.stopAt<0)multiState.stopAt=0;
+if(typeof multiState.run!=='boolean')multiState.run=false;
+multiState.names=multiState.names.filter(n=>typeof n==='string'&&n.trim()).map(n=>n.trim()).slice(0,60);
+multiState.times=multiState.times.map(t=>t==null?null:(Number.isFinite(t)&&t>=0?t:null));
+multiState.undo=multiState.undo.filter(i=>Number.isInteger(i)&&i>=0&&i<multiState.names.length);
+if(multiState.run&&!multiState.startAt)multiState.run=false;
+if(multiState.names.length>60||multiState.times.length>60)multiState.names=[];
+if(multiState.times.length!==multiState.names.length)multiState.times=multiState.names.map(()=>null);
+const saveState=(key,x)=>{try{localStorage.setItem(key,JSON.stringify(x))}catch(e){}};
+function keepWakeIfBusy(){if(!(running||iv.run||tb.lap.run||swState.run||multiState.run||(tb.sess&&tb.sess.phase==='swim')))releaseWake()}
+const fmtMs=ms=>{const c=Math.floor(Math.max(0,ms)/10);return Math.floor(c/6000)+':'+pad2(Math.floor(c/100)%60)+'.'+pad2(c%100)};
+function swElapsed(){return swState.acc+(swState.run?Date.now()-swState.startedAt:0)}
+function swRender(){if($('tool-stopwatch').hidden&&tb.tab!=='home')return;$('swClock').textContent=fmtMs(swElapsed());$('swGo').textContent=swState.run?'暂停':swState.acc?'继续':'开始';$('swReset').disabled=!swState.acc&&!swState.run}
+$('swGo').onclick=()=>{if(swState.run){swState.acc=swElapsed();swState.run=false;keepWakeIfBusy()}else{swState.startedAt=Date.now();swState.run=true;holdWake()}saveState(SWKEY,swState);swRender()};
+$('swReset').onclick=()=>{if((swState.run||swState.acc)&&!confirm('确定复位普通秒表？'))return;Object.assign(swState,{acc:0,startedAt:0,run:false});keepWakeIfBusy();saveState(SWKEY,swState);swRender()};
+function multiElapsed(){return multiState.run?Date.now()-multiState.startAt:multiState.stopAt?multiState.stopAt-multiState.startAt:0}
+let multiButtonKey='',multiButtonEls=[];
+function buildMultiButtons(names){
+  const box=$('multiButtons');box.replaceChildren();multiButtonEls=[];multiButtonKey=JSON.stringify(names);
+  names.forEach((name,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='primary multi-person';
+    const n=document.createElement('span');n.className='multi-name';n.textContent=name;
+    const t=document.createElement('span');t.className='multi-time';t.textContent='等待到边';b.append(n,t);
+    b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();multiFinishOne(i)});
+    b.addEventListener('click',()=>multiFinishOne(i));
+    box.appendChild(b);multiButtonEls.push(b);
+  });
+}
+function multiRender(){
+  if($('tool-multi').hidden&&tb.tab!=='home')return;
+  const names=multiState.names||[],times=multiState.times||[],locked=!!multiState.startAt;
+  $('multiGuide').hidden=locked;$('multiRoster').hidden=locked;$('multiSummary').hidden=!locked;
+  $('multiProgress').textContent='已到边 '+times.filter(x=>x!=null).length+' / '+names.length+' 人';
+  $('multiNames').value=names.join('\n');$('multiNames').disabled=locked;
+  $('multiEdit').disabled=locked;$('multiLoad').disabled=locked;
+  $('multiClock').textContent=fmtMs(multiElapsed());
+  $('multiStart').disabled=!!multiState.run||!!multiState.startAt||!names.length;
+  $('multiStart').textContent=multiState.run?'计时中':multiState.startAt?'先重置本次':'统一出发';
+  $('multiUndo').disabled=!multiState.undo.length;$('multiCopy').disabled=!times.some(x=>x!=null);$('multiReset').disabled=!multiState.startAt;
+  if(multiButtonKey!==JSON.stringify(names))buildMultiButtons(names);
+  multiButtonEls.forEach((b,i)=>{b.querySelector('.multi-name').textContent=names[i];b.querySelector('.multi-time').textContent=times[i]==null?'等待到边':fmtMs(times[i]);b.disabled=!multiState.run||times[i]!=null});
+  const rows=times.map((t,i)=>t==null?null:{name:names[i],time:t}).filter(Boolean).sort((a,b)=>a.time-b.time);
+  const table=document.createElement('table');table.innerHTML='<thead><tr><th>名次</th><th>姓名</th><th>成绩</th></tr></thead>';
+  const body=table.createTBody();rows.forEach((r,i)=>{const tr=body.insertRow();tr.insertCell().textContent=String(i+1);tr.insertCell().textContent=r.name;tr.insertCell().textContent=fmtMs(r.time)});
+  $('multiResults').replaceChildren(table);
+}
+function multiNamesFromInput(){return [...new Set($('multiNames').value.split(/[\s\u3000,，、。.;；/／|｜]+/).map(x=>x.trim()).filter(Boolean))].slice(0,60)}
+$('multiLoad').onclick=()=>{if(multiState.startAt)return;multiState.names=[...cfg.roster];multiState.times=[];multiState.undo=[];multiRender();saveState(MKEY,multiState)};
+$('multiEdit').onclick=()=>{if(multiState.startAt){toast('本次开始后名单已锁定，请先重置');return} $('multiNames').focus()};
+$('multiNames').addEventListener('input',()=>{if(!multiState.startAt)$('multiStart').disabled=multiNamesFromInput().length===0});
+$('multiNames').addEventListener('change',()=>{if(multiState.startAt)return;multiState.names=multiNamesFromInput();multiState.times=[];multiState.undo=[];saveState(MKEY,multiState);multiRender()});
+$('multiStart').onclick=()=>{if(multiState.run||!multiNamesFromInput().length)return;multiState.names=multiNamesFromInput();multiState.times=multiState.names.map(()=>null);multiState.undo=[];multiState.startAt=Date.now();multiState.stopAt=0;multiState.run=true;saveState(MKEY,multiState);multiRender();holdWake()};
+function multiFinishOne(i){if(!multiState.run||multiState.times[i]!=null)return;const sample=Date.now();multiState.undo.push(i);multiState.times[i]=Math.max(0,sample-multiState.startAt);if(multiState.times.every(x=>x!=null)){multiState.run=false;multiState.stopAt=sample;keepWakeIfBusy()}saveState(MKEY,multiState);multiRender()}
+$('multiUndo').onclick=()=>{if(!multiState.undo.length)return;const i=multiState.undo.pop();multiState.times[i]=null;multiState.run=true;multiState.stopAt=0;saveState(MKEY,multiState);multiRender();holdWake()};
+$('multiReset').onclick=()=>{if(!multiState.startAt)return;if(!confirm('确定重置本次多人测速？'))return;multiState.startAt=multiState.stopAt=0;multiState.run=false;multiState.times=[];multiState.undo=[];saveState(MKEY,multiState);keepWakeIfBusy();multiRender()};
+$('multiCopy').onclick=()=>{const rows=(multiState.times||[]).map((time,i)=>time==null?null:{name:multiState.names[i],time}).filter(Boolean).sort((a,b)=>a.time-b.time);if(!rows.length)return;copyText(['多人同时出发成绩 · '+dstr(Date.now(),true),...rows.map((r,i)=>(i+1)+'. '+r.name+'  '+fmtMs(r.time))].join('\n'),'成绩已复制，可粘贴到微信')};
+
+
 /* Split (lap) stopwatch: keeps running across a reload (wall-clock based) */
 const lap=tb.lap;let lapSeg=now(),lapRAF=0;
 if(lap.run){lap.acc=Math.max(0,Date.now()-lap.wall);lapSeg=now()}
@@ -4265,7 +4357,7 @@ setInterval(tick,100);
   const enabled=!!document.querySelector('meta[name="swim-license"][content="on"]');
   if(!enabled)return;
   const LKEY='swim-license-v1',DKEY='swim-device-id-v1',LASTKEY='swim-last-code-v1';
-  const USER_DATA_KEYS=['swim-plan-v3','swim-plan-text-v3','swim-lib-v1','swim-cue-v1','swim-session-v1','swim-tb-v1'];
+  const USER_DATA_KEYS=['swim-plan-v3','swim-plan-text-v3','swim-lib-v1','swim-cue-v1','swim-session-v1','swim-tb-v1','swim-stopwatch-v1','swim-multi-v1'];
   function wipeUserData(){
     USER_DATA_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   }
@@ -4383,12 +4475,12 @@ setInterval(tick,100);
 /* ---------- What's New Release Notes Push (bump RELEASE.ver on every update) ---------- */
 (function(){
   const RELEASE={
-    ver:'2.3.1',
-    date:'2026-12-03 快速优化',
-    title:'池边 6 项高频控制恢复 1 步直达',
+    ver:'3.0.1',
+    date:'2026-12-11',
+    title:'工具台与多人测速',
     items:[
-      ['⚡️ 取消二级「更多」菜单，全部 1 步直达','「调整计划、出发顺序、提醒设置、声音、重来本步、全屏」全部恢复为池边 1 键直达（3×2 iOS 控制中心大按钮排布），带训争分夺秒不绕路。'],
-      ['✨ 保留 iOS 丝滑动效与 1 步选课跳转','页面弹簧过渡、底部弹窗滑入、灵动岛顶部提示条及选课 1 步直达开练全部保留。']
+      ['秒表工具独立回归工具台','新增普通秒表与多人同时出发逐人到边，计时状态独立保存，刷新后可恢复。'],
+      ['分组测速与 CSS 配速保留','工具首页集中提供分段秒表、分组测速和 CSS 配速入口。']
     ]
   };
   const SKEY_REL='swim-seen-ver-v1';
