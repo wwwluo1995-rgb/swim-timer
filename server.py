@@ -7,6 +7,8 @@
 """
 
 import hashlib
+from email.utils import formatdate
+from typing import Optional
 import hmac
 import json
 import os
@@ -185,12 +187,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_html(self, status: int, html: str):
+    def send_html(self, status: int, html: str, last_modified: Optional[str] = None):
         body = html.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-cache")
+        if last_modified:
+            self.send_header("Last-Modified", last_modified)
         self.end_headers()
         self.wfile.write(body)
 
@@ -214,7 +218,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         parsed = urlparse(self.path)
         path = strip_prefix(parsed.path)
-        if path in ("/", "/index.html", "/v3", "/v3/", "/v3.html", "/admin", "/admin/", "/admin.html", "/api/health"):
+        if path in ("/", "/index.html", "/v3", "/v3/", "/v3.html"):
+            fname = "v3.html" if path.startswith("/v3") else "index.html"
+            page = BASE_DIR / fname
+            if not page.exists():
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Last-Modified", formatdate(page.stat().st_mtime, usegmt=True))
+            self.end_headers()
+            return
+        if path in ("/admin", "/admin/", "/admin.html", "/api/health"):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Cache-Control", "no-cache")
@@ -250,7 +267,7 @@ class Handler(BaseHTTPRequestHandler):
             html = idx.read_text(encoding="utf-8")
             marker = '<meta name="swim-license" content="on">'
             html = html.replace("<head>", "<head>\n" + marker, 1)
-            self.send_html(200, html)
+            self.send_html(200, html, formatdate(idx.stat().st_mtime, usegmt=True))
             return
 
         if path in ("/admin", "/admin/", "/admin.html"):
