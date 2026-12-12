@@ -744,13 +744,6 @@ body.fs .clock{font-size:clamp(80px, 18vmin, 130px)}
 .tbtext b{display:block;font-size:16px;margin-bottom:4px}
 .tbtext span{font-size:12.5px;color:var(--muted);display:block}
 .tbtext em{font-style:normal;font-size:12px;color:var(--blue);font-weight:600;margin-top:4px;display:block}
-.multi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:56vh;overflow:auto;overscroll-behavior:contain;padding:2px;margin:10px 0}
-.multi-person{width:100%;min-width:0;min-height:84px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;touch-action:manipulation}
-.multi-person .multi-name{font-size:20px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
-.multi-person .multi-time{font-size:15px;font-variant-numeric:tabular-nums;opacity:.88}
-.multi-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0;color:var(--muted);font-size:13px}
-@media(min-width:600px){.multi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:900px){.multi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tsteps,.tlanes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .tsub{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.04em}
 .tlane,.rosterbar{
@@ -883,6 +876,146 @@ dialog.sheet footer{
   display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;white-space:nowrap;
 }
 
+/* v3 plan/CSS tablet layout patch; append after the existing stylesheet. */
+
+/* Current plan DOM is .cards > li.item > button.isum + div.ibody. */
+.cards{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cards>li.item{
+  position:relative;min-width:0;padding:0;overflow:hidden;display:block;
+  border:1px solid var(--line-soft);border-radius:15px;background:var(--surface);
+}
+.cards>li.item.open{border-color:color-mix(in srgb,var(--blue) 42%,var(--line))}
+.cards>li.item::before{
+  content:"";position:absolute;z-index:1;left:0;top:0;bottom:0;width:3px;
+  background:var(--blue);opacity:.7;pointer-events:none;
+}
+.cards .isum{
+  display:grid;grid-template-columns:32px minmax(0,1fr) 18px;align-items:center;gap:10px;
+  width:100%;min-width:0;padding:11px 13px 11px 15px;text-align:left;
+  color:var(--ink);background:transparent;border:0;border-radius:0;font-weight:500;
+}
+.cards .isum:hover{background:var(--pill)}
+.cards .isum:active{transform:none}
+.cards .ino{
+  width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:10px;
+  background:var(--pill);color:var(--blue);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.cards .item.custom .ino{background:rgba(255,159,10,.16);color:var(--orange)}
+.cards .itx{display:grid;gap:4px;min-width:0}
+.cards .ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+.cards .ttl b{font-size:15px;line-height:1.3;font-weight:700;overflow-wrap:normal;word-break:keep-all}
+.cards .ttl em{font-style:normal;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards .chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;color:var(--muted);font-size:12px}
+.cards .chips i{font-style:normal;white-space:nowrap;border-radius:999px;padding:2px 8px;background:var(--pill);border:1px solid var(--line-soft);font-weight:600;font-variant-numeric:tabular-nums}
+.cards .chips i.t{color:var(--blue)}
+.cards .chips i.r{color:var(--orange)}
+.cards .chips i.g{color:var(--purple)}
+.cards .chips .nt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cards .isum .chev{
+  display:block;width:18px!important;height:18px!important;min-width:18px;max-width:18px;
+  color:var(--muted);flex:none;transition:transform .2s ease;
+}
+.cards .item.open>.isum .chev{transform:rotate(180deg)}
+.cards .item:not(.open)>.ibody{display:none!important}
+.cards .item.open>.ibody{display:grid}
+.cards .ibody{min-width:0;gap:10px;padding:11px 13px 14px 15px;border-top:1px solid var(--line-soft)}
+.cards .ibar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.cards .ibar .sp{flex:1 1 8px}
+.cards .ibar .sm{min-height:38px;padding:6px 10px}
+.cards .mode{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--pill)}
+.cards .mode button{min-height:34px;padding:5px 10px;background:transparent;color:var(--ink2);font-size:12px}
+.cards .mode button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.16)}
+.cards .line{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;min-width:0}
+.cards .line select,.cards .fields input,.cards .fields select:not(.grk),.cards>.item .ctitle{
+  width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface2);color:var(--ink);font-size:16px;
+}
+.cards .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:8px;min-width:0}
+.cards .fields label{display:grid;align-content:start;gap:4px;min-width:0;color:var(--muted);font-size:12px;letter-spacing:0}
+.cards .fields input{font-variant-numeric:tabular-nums;font-weight:600}
+.cards .fields input::placeholder{font-size:14px;font-weight:400}
+.cards .fields select.grk{
+  width:auto!important;max-width:100%;min-height:34px;padding:2px 20px 2px 5px;
+  border:0;background-color:transparent;color:var(--muted);font-size:12px!important;font-weight:600;
+}
+.cards .rline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:7px;min-width:0}
+.cards .rline select{width:100%;min-width:0;min-height:42px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);font-size:14px}
+.cards .rline small{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.4}
+.cards .fhint{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.cards .ibody>input[type="text"],.cards .ibody .ctitle{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:16px}
+
+/* At narrow iPad content widths, keep CSS setup/result panels stacked. */
+#view-tools,.tcard,.css,.csstbl{min-width:0}
+.css{grid-template-columns:minmax(0,1fr);align-items:start}
+.csstbl{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.csstbl table{width:100%;min-width:590px;table-layout:auto}
+.csstbl th,.csstbl td{white-space:nowrap}
+.csstbl td.nm,.csstbl th:first-child{min-width:94px;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
+#cssIn td.nm{font-weight:600}
+#cssIn input{
+  display:block;width:98px;min-width:92px;max-width:100%;height:44px;padding:7px 8px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);
+  font-size:16px;font-variant-numeric:tabular-nums;
+}
+#cssIn input.bad{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.cssctl{min-width:0;gap:8px}
+.cssctl>label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;color:var(--ink2);font-size:13px}
+.cssctl input,.cssctl select{
+  min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface2);color:var(--ink);font-size:16px;
+}
+.cssctl #cssDate{width:154px!important;max-width:100%}
+.cssctl #cssDist{width:104px}
+.cssctl #cssOff{width:76px}
+.cssctl #cssRest{width:84px}
+#cssZones{min-width:0}
+
+/* Numeric reminder fields in the actual settings dialog. */
+dialog.sheet .opt input[type="number"],dialog.sheet .optl input[type="number"]{
+  width:64px;min-width:56px;height:42px;padding:6px 8px;border:1px solid var(--line);
+  border-radius:9px;background:var(--surface);color:var(--ink);font-size:16px;text-align:center;
+}
+dialog.sheet .opt select,dialog.sheet .cfgbody select:not(.seg input){
+  min-height:42px;max-width:100%;padding:7px 9px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface2);color:var(--ink);font-size:16px;
+}
+dialog.sheet .cfgbody>.grp{min-width:0}
+dialog.sheet .optl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+/* Preserve purpose-specific logo/icon dimensions; these rules only touch plan icons. */
+@media (min-width:1400px){
+  .css{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:900px) and (max-width:1399px){
+  .css{grid-template-columns:minmax(0,1fr)}
+  #view-plan,#view-tools{padding-left:20px;padding-right:20px}
+}
+@media (max-width:599px){
+  .cards .isum{grid-template-columns:30px minmax(0,1fr) 18px;gap:8px;padding:10px 10px 10px 12px}
+  .cards .ino{width:30px;height:30px}
+  .cards .ibody{padding:10px 10px 12px 12px}
+  .cards .line{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards .rline{grid-template-columns:minmax(0,1fr)}
+  .cards .ibar .sp{display:none}
+  #view-tools{padding-left:12px;padding-right:12px}
+  .css{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tcard{padding:12px}
+  .cssctl{align-items:stretch}
+  .cssctl>label{flex:1 1 145px}
+  .cssctl #cssDate{width:100%!important}
+}
+
+/* Timer history: compact list with a readable expandable snapshot. */
+.timer-history{min-width:0}
+.timer-history>div{display:grid;gap:7px;min-width:0}
+.history-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;padding:9px 10px;border:1px solid var(--line-soft);border-radius:11px;background:var(--surface2);min-width:0}
+.history-entry details{min-width:0}
+.history-entry summary{cursor:pointer;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.history-detail{display:grid;gap:4px;padding:8px 2px 1px;color:var(--ink2);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.history-entry .sm{min-height:36px;padding:5px 10px}
+.history-empty{margin:0;padding:10px 2px;color:var(--muted);font-size:13px}
+
 </style>
 </head>
 <body>
@@ -996,7 +1129,6 @@ dialog.sheet footer{
         <div class="navsub" id="navToolsSub">
           <a href="#tools" data-tool="home">工具首页</a>
           <a href="#tools/stopwatch" data-tool="stopwatch">普通秒表</a>
-          <a href="#tools/multi" data-tool="multi">多人同时出发</a>
           <a href="#tools/avg" data-tool="avg">分组测速（依次出发）</a>
           <a href="#tools/lap" data-tool="lap">分段秒表</a>
           <a href="#tools/css" data-tool="css">学员名单 · CSS 配速</a>
@@ -1069,7 +1201,6 @@ dialog.sheet footer{
 
     <div class="tbhome" id="tool-home" hidden>
       <a class="tbcard" href="#tools/stopwatch"><div class="tbtext"><b>普通秒表</b><span>独立计时，开始、暂停、继续与复位。</span><em id="tbStStopwatch"></em></div></a>
-      <a class="tbcard" href="#tools/multi"><div class="tbtext"><b>多人同时出发</b><span>统一出发后逐人点到边，自动排名并可撤销。</span><em id="tbStMulti"></em></div></a>
       <a class="tbcard" href="#tools/avg">
         <div class="tbtext"><b>分组测速 · 依次出发</b><span>几条道同时、一个一个或一批一批出发，到边记成绩，每组算每人平均，下一组比平均或比个人目标。</span><em id="tbStAvg"></em></div>
       </a>
@@ -1083,14 +1214,7 @@ dialog.sheet footer{
 
     <div id="tool-stopwatch" hidden>
       <div class="lap"><div class="lapboard"><div class="lapclock" id="swClock">0:00.00</div><div class="lapcur">普通秒表</div><div class="lapctl"><button type="button" id="swReset">复位</button><button type="button" class="lapgo" id="swGo">开始</button></div></div></div>
-    </div>
-    <div id="tool-multi" hidden>
-      <section class="card tcard" id="multiCard">
-      <div id="multiGuide" class="tip">先载入学员名单或直接输入姓名。统一出发后逐人点大按钮，到边时立即采样；全部到边自动停表。</div>
-      <div id="multiRoster"><textarea id="multiNames" rows="3" aria-label="多人测速名单" placeholder="每行一个名字，也可用空格或逗号分隔"></textarea><div class="row"><button type="button" id="multiLoad">载入学员名单</button><button type="button" id="multiEdit">编辑名单</button></div></div>
-      <div class="row"><button type="button" class="primary" id="multiStart">统一出发</button><button type="button" id="multiUndo" disabled>撤销上一人</button><button type="button" id="multiCopy" disabled>复制成绩</button><button type="button" id="multiReset" disabled>重置本次</button></div>
-      <div class="multi-summary" id="multiSummary" hidden><span id="multiProgress"></span><b class="avgclock" id="multiClock">0:00.00</b></div>
-      <div class="multi-grid" id="multiButtons"></div><div class="sptable" id="multiResults"></div></section>
+      <section class="card timer-history"><h2 class="sh">普通秒表历史（最近 20 组）</h2><div id="swHistory"></div></section>
     </div>
     <div id="tool-avg">
       <div class="card tcard" id="avgSetup">
@@ -1142,6 +1266,7 @@ dialog.sheet footer{
           <p class="spnote">平均慢于上一组平均的标红。成绩同时存进「计划库 → 训练记录」。</p>
         </div>
       </div>
+      <section class="card timer-history" id="avgHistoryCard"><h2 class="sh">分组测速历史（最近 20 组）</h2><div id="avgHistory"></div></section>
     </div>
 
     <div id="tool-css" hidden>
@@ -1191,6 +1316,7 @@ dialog.sheet footer{
           <div class="sptable" id="lapTable"></div>
         </div>
       </div>
+      <section class="card timer-history"><h2 class="sh">分段秒表历史（最近 20 组）</h2><div id="lapHistory"></div></section>
     </div>
   </section>
 
@@ -1364,6 +1490,7 @@ dialog.sheet footer{
                   <button type="button" id="ivreset">重置</button>
                 </div>
               </div>
+              <section class="card timer-history"><h2 class="sh">间歇秒表历史（最近 20 组）</h2><div id="ivHistory"></div></section>
             </div>
           </section>
         </div>
@@ -1992,7 +2119,7 @@ function tick(){
   }
   if(hrEnd&&now()>=hrEnd){hrEnd=0;notify(()=>beep(990,500),'停');$('hrclock').textContent='停'}
   ivTick();tbTick();
-  if(typeof swState!=='undefined'&&swState.run)swRender();if(typeof multiState!=='undefined'&&multiState.run)multiRender();
+  if(typeof swState!=='undefined'&&swState.run)swRender();
   render(false);
   if(running&&++tickN%20===0)saveSession();
 }
@@ -2115,7 +2242,7 @@ function checkUpdate(auto){
     if(lm<Math.min(VER_AT,VER_ALT||VER_AT))return;
     const apply=()=>fetch(url,{cache:'reload'}).then(()=>location.reload(),()=>location.reload());
     let tried='';try{tried=sessionStorage.getItem('swim-upd')||''}catch(e){}
-    const busy=running||iv.run||tb.lap.run||swState.run||multiState.run||(tb.sess&&tb.sess.phase==='swim')||!!topDialog();
+    const busy=running||iv.run||tb.lap.run||swState.run||(tb.sess&&tb.sess.phase==='swim')||!!topDialog();
     // right after opening, with nothing running, just switch to the new copy; otherwise offer it (and never loop)
     if(auto&&!busy&&tried!==String(lm)){try{sessionStorage.setItem('swim-upd',String(lm))}catch(e){}apply()}
     else toast('有新版本（'+dstrV(lm)+'）',{label:'更新',fn:apply});
@@ -2464,6 +2591,89 @@ function copyText(txt,okMsg){
     (topDialog()||document.body).appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();ok?done():fail()}catch(e){fail()}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fb);else fb();
 }
+const HISTORY_KEY='swim-timer-history-v1';
+const HISTORY_TYPES=['stopwatch','lap','iv','avg'];
+const HISTORY_LABELS={stopwatch:'普通秒表',lap:'分段秒表',iv:'间歇秒表',avg:'分组测速'};
+function normalizeHistory(raw){
+  const out={};
+  HISTORY_TYPES.forEach(type=>{
+    const source=raw&&Array.isArray(raw[type])?raw[type]:[];
+    out[type]=source.filter(row=>row&&typeof row==='object'&&Number.isFinite(row.at)&&row.at>0&&Number.isFinite(row.duration)&&row.duration>0)
+      .slice(0,20).map(row=>({id:typeof row.id==='string'?row.id:String(row.at),at:row.at,duration:Math.round(row.duration),details:row.details&&typeof row.details==='object'?row.details:{}}));
+  });
+  return out;
+}
+function loadTimerHistory(){
+  try{return normalizeHistory(JSON.parse(localStorage.getItem(HISTORY_KEY)||'{}'))}
+  catch(e){return normalizeHistory(null)}
+}
+const timerHistory=loadTimerHistory();
+function saveTimerHistory(){
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(timerHistory));return true}
+  catch(e){toast('历史记录保存失败：设备存储空间不足或被禁用');return false}
+}
+function historyDuration(type,ms){
+  if(type==='lap'||type==='stopwatch')return fmtCs(ms);
+  if(type==='avg')return fmtTenth(ms);
+  return fmt(Math.round(ms/1000));
+}
+function historyLines(type,row){
+  const details=row.details||{},out=[HISTORY_LABELS[type]+' · '+new Date(row.at).toLocaleString(),'用时 '+historyDuration(type,row.duration)];
+  if(type==='iv'&&details.mode)out.push(details.mode+(details.target?' · 设定 '+details.target+' 秒':''));
+  if(type==='avg'){
+    if(details.kind==='rest')out.push(details.restKind==='set'?'组间休息计时':'趟间休息计时');
+    if(details.set)out.push('第 '+details.set+' 组 · 第 '+details.rep+' 趟');
+    (Array.isArray(details.arrivals)?details.arrivals:[]).forEach(x=>{
+      if(x&&typeof x.name==='string'&&Number.isFinite(x.time))out.push(x.name+'：'+fmtSplit(x.time/1000));
+    });
+  }
+  if(type==='lap'){
+    (Array.isArray(details.splits)?details.splits:[]).forEach((sum,i)=>{
+      if(!Number.isFinite(sum))return;
+      const prev=i?details.splits[i-1]:0;
+      out.push('第 '+(i+1)+' 段  '+fmtCs(sum-prev)+'  累计 '+fmtCs(sum));
+    });
+  }
+  return out;
+}
+function renderTimerHistory(type){
+  const host=$(type==='stopwatch'?'swHistory':type==='lap'?'lapHistory':type==='iv'?'ivHistory':'avgHistory');
+  if(!host)return;
+  host.replaceChildren();
+  const rows=timerHistory[type]||[];
+  if(!rows.length){const empty=document.createElement('p');empty.className='history-empty';empty.textContent='暂停、完成或运行中复位后，记录会保存在这里。';host.appendChild(empty);return}
+  rows.forEach(row=>{
+    const line=document.createElement('div');line.className='history-entry';
+    const details=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent=new Date(row.at).toLocaleString()+' · '+historyDuration(type,row.duration);
+    const body=document.createElement('div');body.className='history-detail';
+    historyLines(type,row).slice(1).forEach(text=>{const item=document.createElement('div');item.textContent=text;body.appendChild(item)});
+    details.append(summary,body);
+    const copy=document.createElement('button');copy.type='button';copy.className='sm';copy.textContent='复制';
+    copy.onclick=()=>copyText(historyLines(type,row).join('\n'),'这一组已复制');
+    line.append(details,copy);host.appendChild(line);
+  });
+}
+function renderAllTimerHistory(){HISTORY_TYPES.forEach(renderTimerHistory)}
+function pushTimerHistory(type,duration,details){
+  const ms=Math.round(Number(duration));
+  if(!HISTORY_TYPES.includes(type)||!Number.isFinite(ms)||ms<=0)return false;
+  const rows=timerHistory[type];
+  rows.unshift({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),at:Date.now(),duration:ms,
+    details:details&&typeof details==='object'?JSON.parse(JSON.stringify(details)):{}});
+  if(rows.length>20)rows.length=20;
+  saveTimerHistory();renderTimerHistory(type);return true;
+}
+function mergeTimerHistory(raw){
+  const incoming=normalizeHistory(raw);let added=0;
+  HISTORY_TYPES.forEach(type=>{
+    const ids=new Set(timerHistory[type].map(row=>row.id));
+    incoming[type].forEach(row=>{if(!ids.has(row.id)){timerHistory[type].push(row);ids.add(row.id);added++}});
+    timerHistory[type].sort((a,b)=>b.at-a.at);timerHistory[type]=timerHistory[type].slice(0,20);
+  });
+  if(added){saveTimerHistory();renderAllTimerHistory()}
+  return added;
+}
 const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 // plain-text results, one line per swimmer, ready to paste into a chat
 // setNames (optional): {group index: names per lane} when the lineup changed between groups
@@ -2496,7 +2706,7 @@ function copyLive(){
 }
 $('spCopy').onclick=copyLive;$('doneCopy').onclick=copyLive;$('doneSp').onclick=()=>openSpTable();
 $('bkExport').onclick=()=>{
-  const data={app:'swim-timer',v:1,at:Date.now(),lib,plan,text:$('bulk').value,css:tb.css,cfg:{roster:cfg.roster,lanes:cfg.lanes,gapSec:cfg.gapSec,every:cfg.every,from:cfg.from,last:cfg.last,upFrom:cfg.upFrom,upEach:cfg.upEach,count:cfg.count,sound:cfg.sound}};
+  const data={app:'swim-timer',v:1,at:Date.now(),lib,plan,text:$('bulk').value,css:tb.css,timerHistory,cfg:{roster:cfg.roster,lanes:cfg.lanes,gapSec:cfg.gapSec,every:cfg.every,from:cfg.from,last:cfg.last,upFrom:cfg.upFrom,upEach:cfg.upEach,count:cfg.count,sound:cfg.sound}};
   const d=new Date(),name='swim-timer-backup-'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'.json';
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=name;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -2519,7 +2729,7 @@ $('bkFile').onchange=()=>{
         if(Array.isArray(e.laneOff))e.laneOff=e.laneOff.slice(0,8).map(x=>Math.max(-20,Math.min(30,Math.round(+x)||0)));else delete e.laneOff;
         if(e.setNames&&typeof e.setNames==='object'&&!Array.isArray(e.setNames))Object.keys(e.setNames).forEach(k=>{if(!/^\d+$/.test(k)||!okN(e.setNames[k]))delete e.setNames[k]});else delete e.setNames;
         return e};
-      let np=0,nr=0,nn=0;
+      let np=0,nr=0,nn=0,nh=0;
       d.lib.plans.filter(okE).forEach(e=>{if(!lib.plans.some(x=>x.id===e.id)){lib.plans.push(clean(e));np++}});
       d.lib.records.filter(okE).forEach(e=>{if(!lib.records.some(x=>x.id===e.id)){lib.records.push(clean(e));nr++}});
       lib.plans.sort((a,b)=>(b.created||0)-(a.created||0));lib.records.sort((a,b)=>(b.at||0)-(a.at||0));lib.records=lib.records.slice(0,300);
@@ -2531,9 +2741,10 @@ $('bkFile').onchange=()=>{
           if(!mine.some(y=>y.at===x.at&&y.t1===x.t1&&y.t2===x.t2)){mine.push({at:x.at,d1:+x.d1,t1:+x.t1,d2:+x.d2,t2:+x.t2});nc++}});
         if(tb.css.res[n])tb.css.res[n].sort((a,b)=>a.at-b.at)});
       if(nc)saveTb();
+      if(d.timerHistory&&typeof d.timerHistory==='object')nh=mergeTimerHistory(d.timerHistory);
       if(nn){saveCfg();renderLineup()}
       saveLib();renderLib();
-      toast(np+nr+nn+nc?'已导入 '+np+' 个计划、'+nr+' 条记录'+(nn?'、'+nn+' 个学员':'')+(nc?'、'+nc+' 次 CSS 测试':''):'备份里的内容这台设备上都已经有了');
+      toast(np+nr+nn+nc+nh?'已导入 '+np+' 个计划、'+nr+' 条记录'+(nn?'、'+nn+' 个学员':'')+(nc?'、'+nc+' 次 CSS 测试':'')+(nh?'、'+nh+' 组秒表历史':''):'备份里的内容这台设备上都已经有了');
     }catch(e){toast('这个文件不是泳鲨计时台的备份')}
     $('bkFile').value='';
   };
@@ -3286,13 +3497,15 @@ function syncModebar(mode){
 }
 
 function route(){
-  const h=location.hash,v=h==='#plan'?'plan':h==='#lib'?'lib':/^#tools(\/|$)/.test(h)?'tools':'run';
-  if(v==='tools'){const m=h.match(/^#tools\/(stopwatch|multi|avg|lap|css)$/);tb.tab=m?m[1]:'home';if(m)saveTb()}
+  let h=location.hash;
+  if(h==='#tools/multi'){history.replaceState(null,'','#tools/lap');h='#tools/lap'}
+  const v=h==='#plan'?'plan':h==='#lib'?'lib':/^#tools(\/|$)/.test(h)?'tools':'run';
+  if(v==='tools'){const m=h.match(/^#tools\/(stopwatch|avg|lap|css)$/);tb.tab=m?m[1]:'home';if(m)saveTb()}
   ['plan','run','lib','tools'].forEach(k=>{$('view-'+k).hidden=v!==k;$('nav-'+k).removeAttribute('aria-current')});
   if(v==='lib')renderLib();
   if(v==='run')fitSoon();
   if(v==='plan'){goLabel();if(!plan.length)setBulkOpen(true)}
-  if(v==='tools'){tbRender(true);lapRender(true);swRender();multiRender()}
+  if(v==='tools'){tbRender(true);lapRender(true);swRender()}
   const navActive=v;
   $('nav-'+navActive).setAttribute('aria-current','page');
   syncModebar(v==='run'?'run':(v==='tools'?tb.tab:''));
@@ -3303,8 +3516,8 @@ window.addEventListener('hashchange',route);
 
 /* ---------- Wake lock ---------- */
 async function holdWake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
-function releaseWake(){if(running||iv.run||(typeof tb!=='undefined'&&tb.lap&&tb.lap.run)||(typeof swState!=='undefined'&&swState.run)||(typeof multiState!=='undefined'&&multiState.run)||(typeof tb!=='undefined'&&tb.sess&&tb.sess.phase==='swim'))return;try{wake&&wake.release()}catch(e){}wake=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(running||iv.run||tb.lap.run||swState.run||multiState.run||(tb.sess&&tb.sess.phase==='swim')))holdWake()});
+function releaseWake(){if(running||iv.run||(typeof tb!=='undefined'&&tb.lap&&tb.lap.run)||(typeof swState!=='undefined'&&swState.run)||(typeof tb!=='undefined'&&tb.sess&&tb.sess.phase==='swim'))return;try{wake&&wake.release()}catch(e){}wake=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(running||iv.run||tb.lap.run||swState.run||(tb.sess&&tb.sess.phase==='swim')))holdWake()});
 
 /* ---------- Session: survive a refresh or the browser killing the tab mid-training ---------- */
 const SKEY='swim-session-v1';let booted=false,tickN=0;
@@ -3467,9 +3680,7 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='Backspace'&&splitsOn()){e.preventDefault();$('spUndo').click()}
     else if(lk&&splitsOn()&&!arrLive('spBtns')){e.preventDefault();tapSplit(lk[0],lk[1])}
   }else if(location.hash.startsWith('#tools')){
-    if(tb.tab==='multi'){
-      if(e.key==='Backspace'){e.preventDefault();$('multiUndo').click()}
-    }else if(tb.tab==='stopwatch'){
+    if(tb.tab==='stopwatch'){
       if(e.code==='Space'){e.preventDefault();unfocus();$('swGo').click()}
       else if(e.key==='Backspace'){e.preventDefault();$('swReset').click()}
     }else if(tb.tab==='lap'){
@@ -3493,7 +3704,11 @@ function ivTick(){
     if(iv.run){
       const r=Math.ceil(rem);
       if(r!==iv.last){iv.last=r;if(r>0&&r<iv.dur)markCue(r,true,null,iv.dur)}
-      if(rem<=0&&!iv.ended){iv.ended=true;notify(()=>beep(1320,600),'时间到，出发')}
+      if(rem<=0&&!iv.ended){
+        iv.ended=true;
+        pushTimerHistory('iv',iv.dur*1000,{mode:'倒计时',target:iv.dur});
+        notify(()=>beep(1320,600),'时间到，出发');
+      }
     }
     c.textContent=rem>0?fmt(Math.ceil(rem-1e-6)):'+'+fmt(Math.floor(-rem));
     c.classList.toggle('over',rem<=0);
@@ -3505,13 +3720,24 @@ function ivTick(){
   $('ivgo').textContent=iv.run?'暂停':(iv.acc>0?'继续':'开始');
   $('ivmode').textContent=iv.dur>0?'倒计时 '+fmtShort(iv.dur):'正计时';
 }
-function ivReset(){iv.acc=0;iv.run=false;iv.last=null;iv.ended=false;ivTick()}
-$('ivpreset').onchange=()=>{const v=$('ivpreset').value;
+function ivReset(){
+  if(iv.run)pushTimerHistory('iv',ivE(),{mode:iv.dur>0?'倒计时':'正计时',target:iv.dur||0});
+  iv.acc=0;iv.run=false;iv.last=null;iv.ended=false;releaseWake();ivTick();
+}
+$('ivpreset').onchange=()=>{const v=$('ivpreset').value;ivReset();
   if(v==='custom'){$('ivsec').hidden=false;$('ivsec').focus();iv.dur=Math.max(1,Math.round(+$('ivsec').value)||25)}
   else{$('ivsec').hidden=true;iv.dur=+v}
-  ivReset()};
-$('ivsec').onchange=()=>{const v=Math.round(+$('ivsec').value);if(v>=1){iv.dur=v;ivReset()}};
-$('ivgo').onclick=()=>{audio();if(iv.run){iv.acc=ivE();iv.run=false}else{iv.seg=now();iv.run=true;holdWake();if(iv.acc===0)notify(()=>beep(1100,300),'开始')}ivTick()};
+  ivTick()};
+$('ivsec').onchange=()=>{const v=Math.round(+$('ivsec').value);if(v>=1){ivReset();iv.dur=v;ivTick()}};
+$('ivgo').onclick=()=>{
+  audio();
+  if(iv.run){
+    iv.acc=ivE();iv.run=false;
+    pushTimerHistory('iv',iv.acc,{mode:iv.dur>0?'倒计时':'正计时',target:iv.dur||0});
+    releaseWake();
+  }else{iv.seg=now();iv.run=true;holdWake();if(iv.acc===0)notify(()=>beep(1100,300),'开始')}
+  ivTick();
+};
 $('ivreset').onclick=ivReset;
 
 /* ---------- Arrange swimmers: drag a small name card onto an arrival slot ----------
@@ -3679,7 +3905,7 @@ if(!tb.lap||!Array.isArray(tb.lap.laps))tb.lap={acc:0,wall:0,run:false,laps:[]};
 if(typeof tb.repRest!=='number')tb.repRest=0;
 if(typeof tb.setRest!=='number')tb.setRest=0;
 function saveTb(){try{localStorage.setItem(TBKEY,JSON.stringify(tb))}catch(e){}}
-let tbT0=0,tbStag=1,tbLast=[],tbData={},tbGridKey='',tbWaveT=[],tbFrozen=0,tbAuto=null,tbRestEnd=0,tbRestNext='',tbRestCue=null;
+let tbT0=0,tbStag=1,tbLast=[],tbData={},tbGridKey='',tbWaveT=[],tbFrozen=0,tbAuto=null,tbRestStart=0,tbRestEnd=0,tbRestNext='',tbRestCue=null;
 // start gap 0 = no automatic stagger: the coach sends off one batch (the same start position in every lane) at a time
 const tbWaves=()=>cfg.gapSec===0;
 const tbMaxN=()=>Math.max(...cfg.lanes.map(l=>l.n));
@@ -3738,7 +3964,7 @@ function tbGo(){
 }
 function tbStartRest(nextKind,sec){
   const s=tb.sess;if(!s||!(sec>0))return;
-  s.phase='rest';tbRestNext=nextKind;tbRestEnd=now()+sec*1000;tbRestCue=null;
+  s.phase='rest';tbRestNext=nextKind;tbRestStart=now();tbRestEnd=tbRestStart+sec*1000;tbRestCue=null;
   holdWake();saveTb();tbRender(true);
 }
 function tbSetDone(){
@@ -3760,6 +3986,7 @@ function tbNextRep(send){
 function tbMain(){
   const s=tb.sess;if(!s)return;audio();
   if(s.phase==='rest'){
+    pushTimerHistory('avg',Math.max(0,Math.min(now(),tbRestEnd)-tbRestStart),{kind:'rest',restKind:tbRestNext});
     if(tbRestNext==='set'){tbPoint(s.set+1,1);tbBeginRep()}
     else tbNextRep(true);
     return;
@@ -3771,9 +3998,24 @@ function tbMain(){
   else if(waves?s.wave<=mx:!s.begun){if(!s.begun)tbBeginRep();else tbGo();return}
   tbNextRep(true);
 }
+// Snapshot only this send-off. Each pause is a separate history row.
+function avgHistoryDetails(s){
+  const lineup=tbLineup(s.set),arrivals=[];
+  cfg.lanes.forEach((lane,L)=>{
+    const values=tbData[spKey(s.set,s.rep,L)]||[];
+    for(let k=0;k<lane.n;k++){
+      if(tbWaves()&&k!==s.wave-1)continue;
+      const seconds=values[k];
+      if(seconds==null||!Number.isFinite(seconds))continue;
+      arrivals.push({name:(lineup[L]&&lineup[L][k])||slotName(L,k),time:Math.round(seconds*1000)});
+    }
+  });
+  return{set:s.set+1,rep:s.rep,arrivals};
+}
 // the clock stops; in batches the pointer moves to the next batch
 function tbHalt(auto){
   const s=tb.sess,fr=tbElapsed();
+  pushTimerHistory('avg',fr,avgHistoryDetails(s));
   tbAuto=auto?{set:s.set,rep:s.rep,wave:s.wave}:null;
   s.phase='idle';if(tbWaves())s.wave++;tbFrozen=fr;releaseWake();saveTb();
   if(auto){
@@ -3787,6 +4029,7 @@ function tbHalt(auto){
 function tbStop(){
   const s=tb.sess;if(!s)return;
   if(s.phase==='rest'){
+    pushTimerHistory('avg',Math.max(0,Math.min(now(),tbRestEnd)-tbRestStart),{kind:'rest',restKind:tbRestNext});
     s.phase=tbRestNext==='set'?'setdone':'idle';releaseWake();saveTb();tbRender(true);
     toast('已暂停自动倒计时，可随时手动点出发');return;
   }
@@ -3795,6 +4038,8 @@ function tbStop(){
 }
 function tbRedo(){
   const s=tb.sess;if(!s||s.phase==='setdone')return;
+  if(s.phase==='swim')pushTimerHistory('avg',tbElapsed(),avgHistoryDetails(s));
+  else if(s.phase==='rest')pushTimerHistory('avg',Math.max(0,Math.min(now(),tbRestEnd)-tbRestStart),{kind:'rest',restKind:tbRestNext});
   tbRepKeys(s.set,s.rep).forEach(k=>delete tbData[k]);tbPoint(s.set,s.rep);releaseWake();saveLib();saveTb();tbRender(true);
   toast('第 '+s.rep+' 趟已清空，按「出发」重新计');
 }
@@ -3824,6 +4069,9 @@ function tbSkipWave(){
   s.wave++;saveTb();tbRender(true);toast('第 '+(s.wave-1)+' 批这一趟不游');
 }
 function tbFinish(){
+  const ending=tb.sess;
+  if(ending&&ending.phase==='swim')pushTimerHistory('avg',tbElapsed(),avgHistoryDetails(ending));
+  if(ending&&ending.phase==='rest')pushTimerHistory('avg',Math.max(0,Math.min(now(),tbRestEnd)-tbRestStart),{kind:'rest',restKind:tbRestNext});
   const r=tbRec();if(r&&!r.end){r.end=Date.now();saveLib()}
   if(rmOn==='avgBtns')rmSet(null);
   tb.sess=null;tbLast=[];releaseWake();saveTb();tbRender(true);
@@ -3880,6 +4128,7 @@ function tbTick(){
     const remSec=Math.ceil(remMs/1000);
     if(remSec>=1&&remSec<=5&&remSec!==tbRestCue){tbRestCue=remSec;notify(()=>beep(1100,120),String(remSec),true)}
     if(remMs<=0){
+      pushTimerHistory('avg',tbRestEnd-tbRestStart,{kind:'rest',restKind:tbRestNext});
       if(tbRestNext==='set'){tbPoint(s.set+1,1);tbBeginRep()}
       else tbNextRep(true);
       return;
@@ -3893,7 +4142,7 @@ function tbTick(){
   }
   if(!$('view-tools').hidden&&tb.tab==='avg')tbRender(false);
 }
-const TOOL_NAMES={stopwatch:'普通秒表',multi:'多人同时出发',avg:'分组测速',lap:'分段秒表',css:'学员名单与 CSS 配速'};
+const TOOL_NAMES={stopwatch:'普通秒表',avg:'分组测速',lap:'分段秒表',css:'学员名单与 CSS 配速'};
 // home cards show where each tool stands, so a test that is under way is easy to get back to
 function tbHomeSync(){
   const s=tb.sess;
@@ -3912,10 +4161,10 @@ function navToolsSync(v){
 $('navToolsTog').onclick=()=>{const g=$('navTools'),o=!g.classList.contains('open');g.classList.toggle('open',o);$('navToolsTog').setAttribute('aria-expanded',o);try{localStorage.setItem('swim-navtools',o?'1':'0')}catch(e){}};
 function tbRender(force){
   const s=tb.sess;
-  $('tool-avg').hidden=tb.tab!=='avg';$('tool-lap').hidden=tb.tab!=='lap';$('tool-css').hidden=tb.tab!=='css';$('tool-home').hidden=tb.tab!=='home';$('tool-stopwatch').hidden=tb.tab!=='stopwatch';$('tool-multi').hidden=tb.tab!=='multi';
+  $('tool-avg').hidden=tb.tab!=='avg';$('tool-lap').hidden=tb.tab!=='lap';$('tool-css').hidden=tb.tab!=='css';$('tool-home').hidden=tb.tab!=='home';$('tool-stopwatch').hidden=tb.tab!=='stopwatch';
   $('tbBack').hidden=tb.tab==='home';
   $('tbTitle').textContent=tb.tab==='css'?'学员与配速':(TOOL_NAMES[tb.tab]||'工具台');
-  if(tb.tab==='home'){if(force){tbHomeSync();swRender();multiRender();$('tbStStopwatch').textContent=swState.run?'正在计时':swState.acc?'已暂停':' ';$('tbStMulti').textContent=multiState.run?'进行中':multiState.startAt?'已有成绩':' '}return}
+  if(tb.tab==='home'){if(force){tbHomeSync();swRender();$('tbStStopwatch').textContent=swState.run?'正在计时':swState.acc?'已暂停':' ';}return}
   if(force&&tb.tab==='css'&&typeof cssRender==='function')cssRender();
   $('avgSetup').hidden=!!s;$('avgLive').hidden=!s;
   if(!s){if(force)tbSetupSync();return}
@@ -4229,77 +4478,38 @@ $('cssCopy').onclick=()=>{
   const s=$('avgZone');[['','不用，和上一组平均比'],...Object.keys(CSS_ZONES).map(z=>[z,CSS_ZONES[z].name+' 个人配速'])].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)});
   s.value=tb.zone||'';s.onchange=()=>{tb.zone=s.value||null;saveTb();tbRender(true)};
 })();
-/* Independent stopwatch and simultaneous-start multi timer */
-const SWKEY='swim-stopwatch-v1', MKEY='swim-multi-v1';
+/* Independent stopwatch */
+const SWKEY='swim-stopwatch-v1';
 const readState=(key,fallback)=>{
-  try{const raw=JSON.parse(localStorage.getItem(key)||'null');return raw&&typeof raw==='object'?Object.assign(fallback,raw):fallback}catch(e){return fallback}
+  try{
+    const raw=JSON.parse(localStorage.getItem(key)||'null');
+    return raw&&typeof raw==='object'?Object.assign(fallback,raw):fallback;
+  }catch(e){return fallback}
 };
 const swState=readState(SWKEY,{acc:0,startedAt:0,run:false});
-const multiState=readState(MKEY,{names:[],startAt:0,stopAt:0,run:false,times:[],undo:[]});
 if(!Number.isFinite(swState.acc)||swState.acc<0)swState.acc=0;
 if(!Number.isFinite(swState.startedAt)||swState.startedAt<0)swState.startedAt=0;
-if(typeof swState.run!=='boolean')swState.run=false;if(swState.run&&!swState.startedAt)swState.run=false;
-if(!Array.isArray(multiState.names))multiState.names=[];
-if(!Array.isArray(multiState.times))multiState.times=[];
-if(!Array.isArray(multiState.undo))multiState.undo=[];
-if(!Number.isFinite(multiState.startAt)||multiState.startAt<0)multiState.startAt=0;
-if(!Number.isFinite(multiState.stopAt)||multiState.stopAt<0)multiState.stopAt=0;
-if(typeof multiState.run!=='boolean')multiState.run=false;
-multiState.names=multiState.names.filter(n=>typeof n==='string'&&n.trim()).map(n=>n.trim()).slice(0,60);
-multiState.times=multiState.times.map(t=>t==null?null:(Number.isFinite(t)&&t>=0?t:null));
-multiState.undo=multiState.undo.filter(i=>Number.isInteger(i)&&i>=0&&i<multiState.names.length);
-if(multiState.run&&!multiState.startAt)multiState.run=false;
-if(multiState.names.length>60||multiState.times.length>60)multiState.names=[];
-if(multiState.times.length!==multiState.names.length)multiState.times=multiState.names.map(()=>null);
+if(typeof swState.run!=='boolean'||(swState.run&&!swState.startedAt))swState.run=false;
 const saveState=(key,x)=>{try{localStorage.setItem(key,JSON.stringify(x))}catch(e){}};
-function keepWakeIfBusy(){if(!(running||iv.run||tb.lap.run||swState.run||multiState.run||(tb.sess&&tb.sess.phase==='swim')))releaseWake()}
 const fmtMs=ms=>{const c=Math.floor(Math.max(0,ms)/10);return Math.floor(c/6000)+':'+pad2(Math.floor(c/100)%60)+'.'+pad2(c%100)};
 function swElapsed(){return swState.acc+(swState.run?Date.now()-swState.startedAt:0)}
-function swRender(){if($('tool-stopwatch').hidden&&tb.tab!=='home')return;$('swClock').textContent=fmtMs(swElapsed());$('swGo').textContent=swState.run?'暂停':swState.acc?'继续':'开始';$('swReset').disabled=!swState.acc&&!swState.run}
-$('swGo').onclick=()=>{if(swState.run){swState.acc=swElapsed();swState.run=false;keepWakeIfBusy()}else{swState.startedAt=Date.now();swState.run=true;holdWake()}saveState(SWKEY,swState);swRender()};
-$('swReset').onclick=()=>{if((swState.run||swState.acc)&&!confirm('确定复位普通秒表？'))return;Object.assign(swState,{acc:0,startedAt:0,run:false});keepWakeIfBusy();saveState(SWKEY,swState);swRender()};
-function multiElapsed(){return multiState.run?Date.now()-multiState.startAt:multiState.stopAt?multiState.stopAt-multiState.startAt:0}
-let multiButtonKey='',multiButtonEls=[];
-function buildMultiButtons(names){
-  const box=$('multiButtons');box.replaceChildren();multiButtonEls=[];multiButtonKey=JSON.stringify(names);
-  names.forEach((name,i)=>{
-    const b=document.createElement('button');b.type='button';b.className='primary multi-person';
-    const n=document.createElement('span');n.className='multi-name';n.textContent=name;
-    const t=document.createElement('span');t.className='multi-time';t.textContent='等待到边';b.append(n,t);
-    b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();multiFinishOne(i)});
-    b.addEventListener('click',()=>multiFinishOne(i));
-    box.appendChild(b);multiButtonEls.push(b);
-  });
+function swRender(){
+  if($('tool-stopwatch').hidden&&tb.tab!=='home')return;
+  $('swClock').textContent=fmtMs(swElapsed());
+  $('swGo').textContent=swState.run?'暂停':swState.acc?'继续':'开始';
+  $('swReset').disabled=!swState.acc&&!swState.run;
 }
-function multiRender(){
-  if($('tool-multi').hidden&&tb.tab!=='home')return;
-  const names=multiState.names||[],times=multiState.times||[],locked=!!multiState.startAt;
-  $('multiGuide').hidden=locked;$('multiRoster').hidden=locked;$('multiSummary').hidden=!locked;
-  $('multiProgress').textContent='已到边 '+times.filter(x=>x!=null).length+' / '+names.length+' 人';
-  $('multiNames').value=names.join('\n');$('multiNames').disabled=locked;
-  $('multiEdit').disabled=locked;$('multiLoad').disabled=locked;
-  $('multiClock').textContent=fmtMs(multiElapsed());
-  $('multiStart').disabled=!!multiState.run||!!multiState.startAt||!names.length;
-  $('multiStart').textContent=multiState.run?'计时中':multiState.startAt?'先重置本次':'统一出发';
-  $('multiUndo').disabled=!multiState.undo.length;$('multiCopy').disabled=!times.some(x=>x!=null);$('multiReset').disabled=!multiState.startAt;
-  if(multiButtonKey!==JSON.stringify(names))buildMultiButtons(names);
-  multiButtonEls.forEach((b,i)=>{b.querySelector('.multi-name').textContent=names[i];b.querySelector('.multi-time').textContent=times[i]==null?'等待到边':fmtMs(times[i]);b.disabled=!multiState.run||times[i]!=null});
-  const rows=times.map((t,i)=>t==null?null:{name:names[i],time:t}).filter(Boolean).sort((a,b)=>a.time-b.time);
-  const table=document.createElement('table');table.innerHTML='<thead><tr><th>名次</th><th>姓名</th><th>成绩</th></tr></thead>';
-  const body=table.createTBody();rows.forEach((r,i)=>{const tr=body.insertRow();tr.insertCell().textContent=String(i+1);tr.insertCell().textContent=r.name;tr.insertCell().textContent=fmtMs(r.time)});
-  $('multiResults').replaceChildren(table);
-}
-function multiNamesFromInput(){return [...new Set($('multiNames').value.split(/[\s\u3000,，、。.;；/／|｜]+/).map(x=>x.trim()).filter(Boolean))].slice(0,60)}
-$('multiLoad').onclick=()=>{if(multiState.startAt)return;multiState.names=[...cfg.roster];multiState.times=[];multiState.undo=[];multiRender();saveState(MKEY,multiState)};
-$('multiEdit').onclick=()=>{if(multiState.startAt){toast('本次开始后名单已锁定，请先重置');return} $('multiNames').focus()};
-$('multiNames').addEventListener('input',()=>{if(!multiState.startAt)$('multiStart').disabled=multiNamesFromInput().length===0});
-$('multiNames').addEventListener('change',()=>{if(multiState.startAt)return;multiState.names=multiNamesFromInput();multiState.times=[];multiState.undo=[];saveState(MKEY,multiState);multiRender()});
-$('multiStart').onclick=()=>{if(multiState.run||!multiNamesFromInput().length)return;multiState.names=multiNamesFromInput();multiState.times=multiState.names.map(()=>null);multiState.undo=[];multiState.startAt=Date.now();multiState.stopAt=0;multiState.run=true;saveState(MKEY,multiState);multiRender();holdWake()};
-function multiFinishOne(i){if(!multiState.run||multiState.times[i]!=null)return;const sample=Date.now();multiState.undo.push(i);multiState.times[i]=Math.max(0,sample-multiState.startAt);if(multiState.times.every(x=>x!=null)){multiState.run=false;multiState.stopAt=sample;keepWakeIfBusy()}saveState(MKEY,multiState);multiRender()}
-$('multiUndo').onclick=()=>{if(!multiState.undo.length)return;const i=multiState.undo.pop();multiState.times[i]=null;multiState.run=true;multiState.stopAt=0;saveState(MKEY,multiState);multiRender();holdWake()};
-$('multiReset').onclick=()=>{if(!multiState.startAt)return;if(!confirm('确定重置本次多人测速？'))return;multiState.startAt=multiState.stopAt=0;multiState.run=false;multiState.times=[];multiState.undo=[];saveState(MKEY,multiState);keepWakeIfBusy();multiRender()};
-$('multiCopy').onclick=()=>{const rows=(multiState.times||[]).map((time,i)=>time==null?null:{name:multiState.names[i],time}).filter(Boolean).sort((a,b)=>a.time-b.time);if(!rows.length)return;copyText(['多人同时出发成绩 · '+dstr(Date.now(),true),...rows.map((r,i)=>(i+1)+'. '+r.name+'  '+fmtMs(r.time))].join('\n'),'成绩已复制，可粘贴到微信')};
-
+$('swGo').onclick=()=>{
+  if(swState.run){
+    swState.acc=swElapsed();swState.run=false;pushTimerHistory('stopwatch',swState.acc,{});releaseWake();
+  }else{swState.startedAt=Date.now();swState.run=true;holdWake()}
+  saveState(SWKEY,swState);swRender();
+};
+$('swReset').onclick=()=>{
+  if(swState.run)pushTimerHistory('stopwatch',swElapsed(),{});
+  Object.assign(swState,{acc:0,startedAt:0,run:false});
+  releaseWake();saveState(SWKEY,swState);swRender();
+};
 
 /* Split (lap) stopwatch: keeps running across a reload (wall-clock based) */
 const lap=tb.lap;let lapSeg=now(),lapRAF=0;
@@ -4307,7 +4517,7 @@ if(lap.run){lap.acc=Math.max(0,Date.now()-lap.wall);lapSeg=now()}
 const lapE=()=>lap.acc+(lap.run?now()-lapSeg:0);
 const fmtCs=ms=>{const c=Math.floor(Math.max(0,ms)/10);return Math.floor(c/6000)+':'+pad2(Math.floor(c/100)%60)+'.'+pad2(c%100)};
 function lapToggle(){
-  if(lap.run){lap.acc=lapE();lap.run=false;releaseWake()}
+  if(lap.run){lap.acc=lapE();lap.run=false;pushTimerHistory('lap',lap.acc,{splits:lap.laps.slice()});releaseWake()}
   else{lapSeg=now();lap.wall=Date.now()-lap.acc;lap.run=true;holdWake()}
   saveTb();lapRender(true);
 }
@@ -4347,7 +4557,7 @@ $('lapCopy').onclick=()=>{
 
 /* ---------- Boot ---------- */
 try{$('bulk').value=localStorage.getItem(TKEY)||(LIC_MODE?'':SAMPLE_TEXT)}catch(e){$('bulk').value=LIC_MODE?'':SAMPLE_TEXT}
-build();renderCards();renderProg();renderMeta();go(0);restoreSession();booted=true;route();
+renderAllTimerHistory();build();renderCards();renderProg();renderMeta();go(0);restoreSession();booted=true;route();
 verLabel();
 setTimeout(()=>checkUpdate(true),800);
 setInterval(tick,100);
@@ -4357,7 +4567,7 @@ setInterval(tick,100);
   const enabled=!!document.querySelector('meta[name="swim-license"][content="on"]');
   if(!enabled)return;
   const LKEY='swim-license-v1',DKEY='swim-device-id-v1',LASTKEY='swim-last-code-v1';
-  const USER_DATA_KEYS=['swim-plan-v3','swim-plan-text-v3','swim-lib-v1','swim-cue-v1','swim-session-v1','swim-tb-v1','swim-stopwatch-v1','swim-multi-v1'];
+  const USER_DATA_KEYS=['swim-plan-v3','swim-plan-text-v3','swim-lib-v1','swim-cue-v1','swim-session-v1','swim-tb-v1','swim-stopwatch-v1','swim-timer-history-v1','swim-multi-v1'];
   function wipeUserData(){
     USER_DATA_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   }
@@ -4475,12 +4685,14 @@ setInterval(tick,100);
 /* ---------- What's New Release Notes Push (bump RELEASE.ver on every update) ---------- */
 (function(){
   const RELEASE={
-    ver:'3.0.2',
+    ver:'3.0.3',
     date:'2026-12-11',
-    title:'工具台正式更新',
+    title:'秒表历史与平板编辑优化',
     items:[
-      ['五项训练工具集中到日常入口','工具台提供普通秒表、分段秒表、多人同时出发逐人到边、分组测速和 CSS 配速。'],
-      ['多人到边适配手机与平板','多人统一起点、到边即刻记录、自动排名；支持刷新恢复、撤销和复制成绩。']
+      ['四种秒表各自保留最近 20 组历史','普通、分段、间歇和分组测速的每次暂停分别保存，可展开细节并复制；复位不清历史。'],
+      ['每次暂停分别保存成绩','分段按快照保留累计成绩；分组测速记录游泳、趟间休息和组间休息；历史可复制并随备份导入导出。'],
+      ['复位无需确认并移除多人同时出发','普通秒表复位直接归零；多人同时出发入口已由分段秒表覆盖。'],
+      ['平板表单与 CSS 配速布局优化','计划本输入控件和折叠图标尺寸统一；CSS 测速单列适配窄屏，成绩输入框固定为易触控尺寸。']
     ]
   };
   const SKEY_REL='swim-seen-ver-v1';
