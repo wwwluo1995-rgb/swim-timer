@@ -82,7 +82,7 @@ details.subbox summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var
     </div>
   </header>
 
-  <section class="card loginbox" id="loginView">
+  <section class="card loginbox" id="loginView" hidden>
     <h2>管理员登录</h2>
     <label class="fld">管理密码
       <input type="password" id="pw" placeholder="输入管理密码" autocomplete="current-password">
@@ -91,7 +91,7 @@ details.subbox summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var
     <button type="button" class="primary" id="loginBtn">登录后台</button>
   </section>
 
-  <main id="mainView" hidden style="display:grid;gap:16px">
+  <main id="mainView" style="display:grid;gap:16px">
     <div class="tabs" role="tablist">
       <button type="button" id="tabLic" class="on" role="tab">🔑 激活码管理</button>
       <button type="button" id="tabPlans" role="tab">📋 云端训练计划 <span id="planTabCnt"></span></button>
@@ -238,7 +238,7 @@ function showLogin(err){
 }
 
 function showMain(){
-  $('loginView').hidden = true; $('mainView').hidden = false; $('logoutBtn').hidden = false;
+  $('loginView').hidden = true; $('mainView').hidden = false; $('logoutBtn').hidden = true;
 }
 
 async function loadList(){
@@ -499,8 +499,7 @@ $('loginBtn').onclick = doLogin;
 $('pw').onkeydown = e => { if(e.key === 'Enter') doLogin(); };
 $('logoutBtn').onclick = () => { token = ''; localStorage.removeItem(TKEY); showLogin(); };
 
-if(token){ showMain(); loadList().catch(() => {}); }
-else showLogin();
+showMain(); loadList().catch(() => {});
 </script>
 </body>
 </html>

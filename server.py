@@ -209,10 +209,7 @@ class Handler(BaseHTTPRequestHandler):
             return {}
 
     def require_admin(self) -> bool:
-        tok = self.headers.get("X-Admin-Token", "")
-        if not verify_admin_token(tok):
-            self.send_json(401, {"ok": False, "error": "管理登录已失效，请重新输入管理密码"})
-            return False
+        # Workbench already enforces single-device invite-code login; no second password inside.
         return True
 
     def do_HEAD(self):
@@ -265,8 +262,6 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(404, {"error": fname + " not found"})
                 return
             html = idx.read_text(encoding="utf-8")
-            marker = '<meta name="swim-license" content="on">'
-            html = html.replace("<head>", "<head>\n" + marker, 1)
             self.send_html(200, html, formatdate(idx.stat().st_mtime, usegmt=True))
             return
 
