@@ -3236,11 +3236,16 @@ function fitClock(){
   const board=$('panel'),dial=board.querySelector('.v3-dial'),wrap=board.querySelector('.clockwrap'),c=$('clock');
   if(!dial||!dial.clientWidth)return;
   const d=dial.clientWidth;
-  const txt=(c.textContent||'0:00').trim();
-  const ratio=txt.length>=5?0.205:0.245;
-  const f=Math.max(36,Math.floor(d*ratio));
+  const maxW=Math.floor(d*0.72);
+  let f=Math.max(32,Math.floor(d*0.26));
   c.style.fontSize=f+'px';
   wrap.style.minHeight='0px';
+  // Measure real rendered width so digits NEVER overflow the ring on iPad/iOS Safari
+  let guard=40;
+  while(c.scrollWidth>maxW&&f>22&&guard-->0){
+    f-=2;
+    c.style.fontSize=f+'px';
+  }
   board.classList.toggle('narrow',board.clientWidth<680);
 }
 let fitRAF=0;const fitSoon=()=>{cancelAnimationFrame(fitRAF);fitRAF=requestAnimationFrame(()=>{fitClock();setTimeout(fitClock,250)})};
